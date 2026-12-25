@@ -4,35 +4,38 @@
 
 One README, five languages — click a language above to jump to that section. / 一份 README，五種語言 — 撳上面語言即刻跳去嗰段。
 
+**[⬇️ Download v0.13.73 trial](https://github.com/kelvinct/BotGuard/releases/latest) · [🛒 Buy Pro US$19 / 30 / 59](https://popsoft.gumroad.com/l/pylir) · [🔒 Trust & verification](SECURITY.md)**
+
 ---
 
 ## English
 
 **One-click protection for your Windows PC — AI bots, password guessing, port scans and ransomware alarms, with a breathing light so you can see you are protected.**
 
-Windows 11 / Windows Server 2012–2025 · 30-day free trial · single Setup exe, no runtime to install · English / 繁體中文 / 简体中文 / 日本語 / 한국어
+Windows 11 / Windows Server 2012 / 2012 R2 · 30-day free trial · single Setup exe, no runtime to install · English / 繁體中文 / 简体中文 / 日本語 / 한국어
 
-Current version: **v0.13.66**
+Current version: **v0.13.73**
 
 > ⚠️ Unsigned exe, so Windows SmartScreen will warn on first run
 > (More info → Run anyway).
 
-## Download
+### ⬇️ Download
 
-- **Free trial (30 days, full features):** https://github.com/kelvinct/BotGuard/releases
+- **Free trial (30 days, full features):** https://github.com/kelvinct/BotGuard/releases/latest
 - **Buy Pro:** https://popsoft.gumroad.com/l/pylir — one-time payment, no subscription
   - **1YR US$19:** 1 PC, 1 year
   - **PRO1 US$30:** 1 PC, lifetime
   - **PRO3 US$59:** 3 PCs, lifetime
 
 Buy on Gumroad → license key arrives by email → paste it into Bot Guard
-Settings → Save → **Pro activates instantly**. No Machine ID to send,
-no waiting for a reply. The app enforces the plan: a key cannot activate
+Settings → Save → **Pro activates instantly** — no waiting for a reply. The app enforces the plan: a key cannot activate
 more PCs than its plan allows, reinstalling on the same PC does not use
 another slot, and refunds/disputes stop Pro. After activation it works
-offline, with a weekly recheck when online.
+offline for up to 45 days, with a weekly recheck when online.
+1YR expiry date and days left show in Settings, tray and dashboard;
+**Remove licence** in Settings returns this PC to trial/free.
 
-## Protected in 3 simple steps
+### 🚀 Protected in 3 simple steps
 
 1. **Download `BotGuard-Setup.exe`** from GitHub Releases and double-click it.
    Approve the Windows admin prompt.
@@ -43,7 +46,7 @@ offline, with a weekly recheck when online.
    Clicking the desktop icon opens the home dashboard; settings are in
    the tray menu.
 
-## What it protects
+### 🛡️ What it protects
 
 | Threat | How Bot Guard answers |
 |---|---|
@@ -58,7 +61,7 @@ offline, with a weekly recheck when online.
 | Whole countries knocking | **Countries allowed to connect**: pick e.g. Hong Kong + China (HK,CN) or Japan (JP); Bot Guard downloads the APNIC country list, converts ranges to CIDR and adds firewall rules with a quiet progress window. Your own IP is whitelisted first; Remove restores normal access |
 | Remote tools | AnyDesk / TeamViewer **allowed by default** for IT support — one checkbox blocks them if you prefer |
 
-## Beginner-first design
+### 🌱 Beginner-first design
 
 - One-click setup wizard, centred fixed-size window, calm Japanese-style loading
 - Breathing-light tray monitor: see protection working, no logs to read
@@ -66,21 +69,25 @@ offline, with a weekly recheck when online.
   whether to start it. Closing the tray light keeps the service protecting;
   Stop service and one-click Uninstall are clearly named in the tray menu,
   and Bot Guard also appears in Windows Installed Apps
-- Dashboard is **locked to this PC only (127.0.0.1)** by default. An option
-  lets other computers on your network view it, and that requires 2FA
+- Dashboard can be viewed **from this PC only** by default; other
+  computers are blocked. An option lets other computers on your network
+  view it, and that requires 2FA
 - Settings: beginner section first, advanced below, mouse-over hints on
   every control, all in **5 languages** (English, 繁體中文, 简体中文,
   日本語, 한국어) with equal-content help, diagrams and Q&A
+- Opening Settings auto-fills your public + LAN IP into the whitelist
+  field (removable, never auto-saved); changing language applies to
+  tray, settings and every web page at once, no restart
 - Daily log files in local time, kept 30 days
 - Optional TOTP 2FA for admin pages
 - Works on old **Windows Server 2012** that modern security tools dropped
 
-## Screenshots
+### 🖼️ Screenshots
 
 ![Bot Guard cover](images/BotGuard-Gumroad-cover.png)
 ![Protected in 3 simple steps](images/BotGuard-Gumroad-gallery-3steps.png)
 
-## Free vs Pro
+### 💰 Free vs Pro
 
 - **30-day trial:** all features
 - **Free after trial:** monitoring, breathing light, alerts, fake-door trap,
@@ -88,7 +95,19 @@ offline, with a weekly recheck when online.
 - **Pro:** Windows service protection (starts with the PC) + firewall
   auto-ban of attacker IPs + weekly security report to your phone
 
-## Honest limits
+### 🔒 Trust & verification
+
+Bot Guard is closed-source and not code-signed yet, and it needs
+administrator rights — so verify it instead of trusting the author:
+SHA256 of v0.13.73 `BotGuard-Setup.exe` is `0cb3425fbc47366f39c4852c18754ebec57280aed485d507a553a2e6b12d291c`
+(check with `certutil -hashfile .\BotGuard-Setup.exe SHA256`).
+No telemetry: the only outbound calls are Gumroad licence verification,
+public-IP lookup at setup, the APNIC list if you apply the country lock,
+and your own webhook if you set one. Full network list, what install
+changes, what uninstall removes, and VM test steps with Process
+Monitor / Wireshark: see [SECURITY.md](SECURITY.md#en).
+
+### ⚠️ Honest limits
 
 - IP banning slows guessing; it does not replace strong passwords, MFA,
   VPN, patching, or a supported Windows version.
@@ -110,34 +129,34 @@ offline, with a weekly recheck when online.
 
 **一鍵保護你部 Windows 電腦 — AI 機械人、密碼估測、端口掃描同勒索軟件警報，工作列呼吸燈俾你一眼知保護運行中。**
 
-Windows 11 / Windows Server 2012–2025 · 30 日免費試用 · 單一 Setup exe，唔使裝 runtime · English / 繁體中文 / 简体中文 / 日本語 / 한국어
+Windows 11 / Windows Server 2012 / 2012 R2 · 30 日免費試用 · 單一 Setup exe，唔使裝 runtime · English / 繁體中文 / 简体中文 / 日本語 / 한국어
 
-目前版本：**v0.13.66**
+目前版本：**v0.13.73**
 
 > ⚠️ exe 未簽名，Windows SmartScreen 首次運行會警告
 > （其他資訊 → 仍要執行）。
 
-## 下載
+### ⬇️ 下載
 
-- **免費試用（30 日，全功能）：** https://github.com/kelvinct/BotGuard/releases
+- **免費試用（30 日，全功能）：** https://github.com/kelvinct/BotGuard/releases/latest
 - **購買 Pro：** https://popsoft.gumroad.com/l/pylir — 一次性付款，唔使月費
   - **1YR US$19：** 1 部電腦，1 年
   - **PRO1 US$30：** 1 部電腦，永久
   - **PRO3 US$59：** 3 部電腦，永久
 
 喺 Gumroad 買 → 電郵收到授權碼 → 貼入 Bot Guard 設定 → 儲存 →
-**Pro 即刻啟用**。唔使寄 Machine ID，唔使等回覆。程式會執行限機：
+**Pro 即刻啟用**，唔使等回覆。程式會執行限機：
 一條碼唔可以啟用多過計劃部數，同機重裝唔會燒多個位，退款／爭議會停 Pro。
-啟用後冇網絡都照用，有網絡每星期複查一次。
+啟用後離線最多可用 45 日，有網絡每星期複查一次。1YR 到期日同剩餘日數喺設定、呼吸燈同儀表板都睇到；設定「移除授權」掣可將呢部機返去試用／免費。
 
-## 三步就受保護
+### 🚀 三步就受保護
 
 1. **喺 GitHub Releases 下載 `BotGuard-Setup.exe`**，雙擊，批准 Windows 管理員提示。
 2. **撳你語言嘅綠色大掣**。你自己 IP 會先入白名單，唔會鎖死自己。
 3. **綠燈著** — 呼吸燈喺工作列右下角。綠＝監察中，紅＝啱啱封鎖攻擊，
    琥珀＝有問題。撳桌面圖示開主頁儀表板，設定喺呼吸燈選單入。
 
-## 保護啲乜
+### 🛡️ 保護啲乜
 
 | 威脅 | Bot Guard 點應對 |
 |---|---|
@@ -152,27 +171,27 @@ Windows 11 / Windows Server 2012–2025 · 30 日免費試用 · 單一 Setup ex
 | 成個國家嚟敲門 | **只准邊啲國家連入**：揀例如香港＋中國（HK,CN）或者日本（JP），下載 APNIC 國家名單轉 CIDR 入防火牆，安靜進度視窗。你自己 IP 先白名單，移除掣恢復正常 |
 | 遠端工具 | AnyDesk / TeamViewer **預設允許**俾 IT 支援，一個勾選就可以封鎖 |
 
-## 新手優先設計
+### 🌱 新手優先設計
 
 - 一鍵安裝精靈，置中固定大小視窗，安靜日本風載入
 - 呼吸燈監察：一眼知保護運行，唔使睇 log
 - 桌面圖示開主頁儀表板，服務停咗會問啟唔啟動。關呼吸燈服務繼續保護；
   停止服務同解除安裝喺選單寫得清楚，亦喺 Windows 已安裝的應用程式出現
-- 儀表板預設**只限本機（127.0.0.1）**。選項可俾同網絡其他電腦查看，
-  必須用 2FA
+- 儀表板預設**只限本機查看**，其他電腦一律擋。選項可俾同網絡其他電腦查看，必須用 2FA
 - 設定：新手區喺上面，進階喺下面，每個控制有滑鼠提示，
   **五種語言**（English、繁體中文、简体中文、日本語、한국어）
   說明內容一致，有圖解同問答
+- 開設定會自動將你公用 IP＋區網 IP 填入白名單欄（可刪，唔會自動儲存）；轉語言即刻套用到呼吸燈、設定同所有網頁，唔使重啟
 - 每日 log 本地時間，保留 30 日
 - 管理頁可選 TOTP 2FA
 - 支援現代工具已放棄嘅舊 **Windows Server 2012**
 
-## 截圖
+### 🖼️ 截圖
 
 ![Bot Guard 封面](images/BotGuard-Gumroad-cover.png)
 ![三步受保護](images/BotGuard-Gumroad-gallery-3steps.png)
 
-## 免費版 vs Pro
+### 💰 免費版 vs Pro
 
 - **30 日試用：** 全功能
 - **試用後免費：** 監察、呼吸燈、通知、捉賊假門、手動封鎖／解封、
@@ -180,7 +199,16 @@ Windows 11 / Windows Server 2012–2025 · 30 日免費試用 · 單一 Setup ex
 - **Pro：** Windows 服務保護（開機自動）＋防火牆自動封攻擊 IP＋
   每週安全報告去手機
 
-## 誠實限制
+### 🔒 信任與驗證
+
+Bot Guard 係閉源、未簽名，又要管理員權限，所以唔好齋信作者，自己驗：
+v0.13.73 `BotGuard-Setup.exe` 嘅 SHA256 係 `0cb3425fbc47366f39c4852c18754ebec57280aed485d507a553a2e6b12d291c`
+（PowerShell 行 `certutil -hashfile .\BotGuard-Setup.exe SHA256` 對）。
+冇遙測：唯一外連係 Gumroad 授權驗證、安裝時公用 IP 查詢、套用國家鎖時嘅
+APNIC 清單，同你自己設定嘅 webhook。完整網絡清單、安裝改咗乜、卸載刪乜、
+VM 試用步驟（Process Monitor／Wireshark）見 [SECURITY.md](SECURITY.md#zh-tw)。
+
+### ⚠️ 誠實限制
 
 - 封 IP 只係拖慢估測，唔代替強密碼、MFA、VPN、更新同受支援 Windows。
 - Server 2012 已停止支援，可以就唔好直接暴露互聯網。
@@ -197,34 +225,34 @@ Windows 11 / Windows Server 2012–2025 · 30 日免費試用 · 單一 Setup ex
 
 **一键保护你的 Windows 电脑 — AI 机器人、密码猜测、端口扫描和勒索软件警报，任务栏呼吸灯让你一眼知道保护运行中。**
 
-Windows 11 / Windows Server 2012–2025 · 30 天免费试用 · 单一 Setup exe，无需安装 runtime · English / 繁體中文 / 简体中文 / 日本語 / 한국어
+Windows 11 / Windows Server 2012 / 2012 R2 · 30 天免费试用 · 单一 Setup exe，无需安装 runtime · English / 繁體中文 / 简体中文 / 日本語 / 한국어
 
-当前版本：**v0.13.66**
+当前版本：**v0.13.73**
 
 > ⚠️ exe 未签名，Windows SmartScreen 首次运行会警告
 > （其他信息 → 仍要运行）。
 
-## 下载
+### ⬇️ 下载
 
-- **免费试用（30 天，全功能）：** https://github.com/kelvinct/BotGuard/releases
+- **免费试用（30 天，全功能）：** https://github.com/kelvinct/BotGuard/releases/latest
 - **购买 Pro：** https://popsoft.gumroad.com/l/pylir — 一次性付款，无月费
   - **1YR US$19：** 1 台电脑，1 年
   - **PRO1 US$30：** 1 台电脑，永久
   - **PRO3 US$59：** 3 台电脑，永久
 
 在 Gumroad 购买 → 邮件收到授权码 → 贴进 Bot Guard 设置 → 保存 →
-**Pro 立即启用**。无需发送机器码，无需等待回复。程序执行限机：
+**Pro 立即启用**，无需等待回复。程序执行限机：
 一条码不能启用超过计划台数，同机重装不会多占名额，退款／争议会停 Pro。
-启用后离线也能用，有网络时每周复查一次。
+启用后离线最多可用 45 天，有网络时每周复查一次。1YR 到期日和剩余天数在设置、呼吸灯和仪表板都看得到；设置“移除授权”按钮可将这台电脑返回试用／免费。
 
-## 三步就受保护
+### 🚀 三步就受保护
 
 1. **在 GitHub Releases 下载 `BotGuard-Setup.exe`**，双击，批准 Windows 管理员提示。
 2. **按你语言的绿色大按钮**。你自己的 IP 会先入白名单，不会锁死自己。
 3. **绿灯亮** — 呼吸灯在任务栏右下角。绿＝监测中，红＝刚封锁攻击，
    琥珀＝有问题。点桌面图标打开主页仪表板，设置在呼吸灯菜单里。
 
-## 保护什么
+### 🛡️ 保护什么
 
 | 威胁 | Bot Guard 如何应对 |
 |---|---|
@@ -239,27 +267,27 @@ Windows 11 / Windows Server 2012–2025 · 30 天免费试用 · 单一 Setup ex
 | 整个国家来敲门 | **只准哪些国家连入**：选例如香港＋中国（HK,CN）或日本（JP），下载 APNIC 国家名单转 CIDR 入防火墙，安静进度窗口。你自己 IP 先白名单，移除按钮恢复正常 |
 | 远程工具 | AnyDesk / TeamViewer **默认允许**给 IT 支持，一个勾选就可以封锁 |
 
-## 新手优先设计
+### 🌱 新手优先设计
 
 - 一键安装向导，居中固定大小窗口，安静日式加载
 - 呼吸灯监测：一眼知道保护运行，无需看 log
 - 桌面图标打开主页仪表板，服务停了会问是否启动。关呼吸灯服务继续保护；
   停止服务和卸载在菜单写得清楚，也在 Windows 已安装的应用中出现
-- 仪表板默认**只限本机（127.0.0.1）**。选项可让同网络其他电脑查看，
-  必须用 2FA
+- 仪表板默认**只限本机查看**，其他电脑一律挡。选项可让同网络其他电脑查看，必须用 2FA
 - 设置：新手区在上面，进阶在下面，每个控件有鼠标提示，
   **五种语言**（English、繁體中文、简体中文、日本語、한국어）
   说明内容一致，有图解和问答
+- 打开设置会自动将你的公用 IP＋局域网 IP 填入白名单栏（可删，不会自动保存）；切换语言立即应用到呼吸灯、设置和所有网页，无需重启
 - 每日 log 本地时间，保留 30 天
 - 管理页可选 TOTP 2FA
 - 支持现代工具已放弃的旧 **Windows Server 2012**
 
-## 截图
+### 🖼️ 截图
 
 ![Bot Guard 封面](images/BotGuard-Gumroad-cover.png)
 ![三步受保护](images/BotGuard-Gumroad-gallery-3steps.png)
 
-## 免费版 vs Pro
+### 💰 免费版 vs Pro
 
 - **30 天试用：** 全功能
 - **试用后免费：** 监测、呼吸灯、通知、捉贼假门、手动封锁／解封、
@@ -267,7 +295,16 @@ Windows 11 / Windows Server 2012–2025 · 30 天免费试用 · 单一 Setup ex
 - **Pro：** Windows 服务保护（开机自动）＋防火墙自动封攻击 IP＋
   每周安全报告到手机
 
-## 诚实限制
+### 🔒 信任与验证
+
+Bot Guard 是闭源、未签名，又需要管理员权限，所以不要只信作者，自己验：
+v0.13.73 `BotGuard-Setup.exe` 的 SHA256 是 `0cb3425fbc47366f39c4852c18754ebec57280aed485d507a553a2e6b12d291c`
+（PowerShell 运行 `certutil -hashfile .\BotGuard-Setup.exe SHA256` 对照）。
+无遥测：唯一外连是 Gumroad 授权验证、安装时公用 IP 查询、应用国家锁时的
+APNIC 清单，和你自己设置的 webhook。完整网络清单、安装改了什么、卸载删什么、
+VM 试用步骤（Process Monitor／Wireshark）见 [SECURITY.md](SECURITY.md#zh-cn)。
+
+### ⚠️ 诚实限制
 
 - 封 IP 只是拖慢猜测，不代替强密码、MFA、VPN、更新和受支持的 Windows。
 - Server 2012 已停止支持，能避免就不要直接暴露互联网。
@@ -284,28 +321,27 @@ Windows 11 / Windows Server 2012–2025 · 30 天免费试用 · 单一 Setup ex
 
 **ワンクリックで Windows PC を保護 — AI ボット、パスワード総当たり、ポートスキャン、ランサムウェア警報。タスクトレイの呼吸ライトで監視中が見えます。**
 
-Windows 11 / Windows Server 2012–2025 · 30日無料トライアル · Setup exe 1つ、ランタイム不要 · English / 繁體中文 / 简体中文 / 日本語 / 한국어
+Windows 11 / Windows Server 2012 / 2012 R2 · 30日無料トライアル · Setup exe 1つ、ランタイム不要 · English / 繁體中文 / 简体中文 / 日本語 / 한국어
 
-現在のバージョン：**v0.13.66**
+現在のバージョン：**v0.13.73**
 
 > ⚠️ 未署名 exe のため、初回は Windows SmartScreen が警告します
 > （詳細情報 → 実行）。
 
-## ダウンロード
+### ⬇️ ダウンロード
 
-- **無料トライアル（30日、全機能）：** https://github.com/kelvinct/BotGuard/releases
+- **無料トライアル（30日、全機能）：** https://github.com/kelvinct/BotGuard/releases/latest
 - **Pro 購入：** https://popsoft.gumroad.com/l/pylir — 買い切り、月額なし
   - **1YR US$19：** 1台、1年
   - **PRO1 US$30：** 1台、永久
   - **PRO3 US$59：** 3台、永久
 
 Gumroad で購入 → メールでライセンスキー受信 → Bot Guard 設定に貼って
-保存 → **Pro がすぐ有効**。Machine ID を送る必要も、返信待ちもありません。
+保存 → **Pro がすぐ有効**。返信待ちもありません。
 プラン台数を超えて有効化できず、同じ PC の再インストールで枠は減らず、
-返金／紛争で Pro は停止します。有効化後はオフラインでも使え、
-オンライン時に週1回再確認します。
+返金／紛争で Pro は停止します。有効化後はオフラインで最大45日使え、オンライン時に週1回再確認します。1YR の有効期限と残り日数は設定・トレイ・ダッシュボードに表示され、設定の「ライセンス削除」でこの PC をトライアル／無料に戻せます。
 
-## 3ステップで保護開始
+### 🚀 3ステップで保護開始
 
 1. **GitHub Releases から `BotGuard-Setup.exe` をダウンロード**して
    ダブルクリック。Windows 管理者プロンプトを承認。
@@ -315,7 +351,7 @@ Gumroad で購入 → メールでライセンスキー受信 → Bot Guard 設�
    赤＝攻撃をブロック、琥珀＝問題あり。デスクトップアイコンで
    ホームダッシュボード、設定はトレイメニューから。
 
-## 何を守るか
+### 🛡️ 何を守るか
 
 | 脅威 | Bot Guard の対応 |
 |---|---|
@@ -330,7 +366,7 @@ Gumroad で購入 → メールでライセンスキー受信 → Bot Guard 設�
 | 国全体からのノック | **接続を許可する国**：例 香港＋中国（HK,CN）や日本（JP）を選択。APNIC 国リストをダウンロードし CIDR に変換してファイアウォール規則を追加、静かな進捗ウィンドウ表示。自分の IP を先に許可、削除ボタンで復旧 |
 | リモートツール | AnyDesk / TeamViewer は IT サポートのため**既定で許可**、チェック1つでブロック可能 |
 
-## 初心者優先の設計
+### 🌱 初心者優先の設計
 
 - ワンクリックセットアップ、中央固定サイズウィンドウ、静かな日本風ローディング
 - 呼吸ライト監視：ログを読まなくても保護が見える
@@ -338,21 +374,21 @@ Gumroad で購入 → メールでライセンスキー受信 → Bot Guard 設�
   起動するか確認。トレイライトを閉じてもサービスは保護継続。
   サービス停止とアンインストールはメニューに明記、
   Windows インストール済みアプリにも表示
-- ダッシュボードは既定で**この PC のみ（127.0.0.1）**。
-  同ネットワークの他 PC 表示オプションは 2FA 必須
+- ダッシュボードは既定で**この PC からのみ表示可能**で、他 PC はブロックされます。同ネットワークの他 PC 表示オプションは 2FA 必須
 - 設定：初心者セクションが上、高度設定が下、全コントロールに
   マウスオーバーヒント、**5言語**（English、繁體中文、简体中文、
   日本語、한국어）で同内容ヘルプ、図解、Q&A
+- 設定を開くと公開 IP と LAN IP がホワイトリスト欄に自動入力されます（削除可能、自動保存なし）。言語変更はトレイ・設定・全 Web ページに即時反映、再起動不要
 - ローカル時刻の日次ログ、30日保持
 - 管理ページに任意の TOTP 2FA
 - 現代ツールが見捨てた古い **Windows Server 2012** でも動作
 
-## スクリーンショット
+### 🖼️ スクリーンショット
 
 ![Bot Guard カバー](images/BotGuard-Gumroad-cover.png)
 ![3ステップで保護](images/BotGuard-Gumroad-gallery-3steps.png)
 
-## 無料版 vs Pro
+### 💰 無料版 vs Pro
 
 - **30日トライアル：** 全機能
 - **トライアル後の無料：** 監視、呼吸ライト、通知、偽ドアの罠、
@@ -360,7 +396,18 @@ Gumroad で購入 → メールでライセンスキー受信 → Bot Guard 設�
 - **Pro：** Windows サービス保護（PC 起動と同時）＋攻撃 IP の
   ファイアウォール自動ブロック＋スマホへの週間レポート
 
-## 正直な制限
+### 🔒 信頼と検証
+
+Bot Guard はクローズドソースで未署名、管理者権限も必要です。作者を信じる
+のではなく、自分で検証してください：v0.13.73 `BotGuard-Setup.exe` の
+SHA256 は `0cb3425fbc47366f39c4852c18754ebec57280aed485d507a553a2e6b12d291c`
+（PowerShell で `certutil -hashfile .\BotGuard-Setup.exe SHA256`）。
+テレメトリなし。外部通信は Gumroad ライセンス確認、セットアップ時の
+公開 IP 照会、国ロック適用時の APNIC リスト、自分で設定した webhook のみ。
+ネットワーク一覧、インストールの変更点、アンインストールで消えるもの、
+VM 検証手順（Process Monitor／Wireshark）は [SECURITY.md](SECURITY.md#ja) へ。
+
+### ⚠️ 正直な制限
 
 - IP ブロックは総当たりを遅らせるだけ。強力なパスワード、MFA、VPN、
   更新、サポート中 Windows の代わりにはなりません。
@@ -380,28 +427,27 @@ Gumroad で購入 → メールでライセンスキー受信 → Bot Guard 設�
 
 **원클릭으로 Windows PC 보호 — AI 봇, 비밀번호 추측, 포트 스캔, 랜섬웨어 경보. 작업 표시줄 호흡등으로 모니터링 상태를 보여줍니다.**
 
-Windows 11 / Windows Server 2012–2025 · 30일 무료 체험 · Setup exe 하나, 런타임 불필요 · English / 繁體中文 / 简体中文 / 日本語 / 한국어
+Windows 11 / Windows Server 2012 / 2012 R2 · 30일 무료 체험 · Setup exe 하나, 런타임 불필요 · English / 繁體中文 / 简体中文 / 日本語 / 한국어
 
-현재 버전: **v0.13.66**
+현재 버전: **v0.13.73**
 
 > ⚠️ 서명되지 않은 exe라 첫 실행 시 Windows SmartScreen이 경고합니다
 > (추가 정보 → 실행).
 
-## 다운로드
+### ⬇️ 다운로드
 
-- **무료 체험 (30일, 전 기능):** https://github.com/kelvinct/BotGuard/releases
+- **무료 체험 (30일, 전 기능):** https://github.com/kelvinct/BotGuard/releases/latest
 - **Pro 구매:** https://popsoft.gumroad.com/l/pylir — 일회성 결제, 구독 없음
   - **1YR US$19:** 1대, 1년
   - **PRO1 US$30:** 1대, 영구
   - **PRO3 US$59:** 3대, 영구
 
 Gumroad에서 구매 → 이메일로 라이선스 키 수신 → Bot Guard 설정에 붙여넣고
-저장 → **Pro 즉시 활성화**. Machine ID를 보낼 필요도, 답장을 기다릴 필요도
-없습니다. 요금제 대수를 초과해 활성화할 수 없고, 같은 PC 재설치는
+저장 → **Pro 즉시 활성화**. 답장을 기다릴 필요도 없습니다. 요금제 대수를 초과해 활성화할 수 없고, 같은 PC 재설치는
 자리를 추가로 쓰지 않으며, 환불/분쟁 시 Pro가 중지됩니다.
-활성화 후 오프라인에서도 사용 가능하고, 온라인 시 주 1회 재확인합니다.
+활성화 후 오프라인에서 최대 45일 사용 가능하고, 온라인 시 주 1회 재확인합니다. 1YR 만료일과 남은 일수는 설정·트레이·대시보드에 표시되며, 설정의 ‘라이선스 제거’로 이 PC를 체험/무료로 되돌릴 수 있습니다.
 
-## 3단계로 보호 시작
+### 🚀 3단계로 보호 시작
 
 1. **GitHub Releases에서 `BotGuard-Setup.exe` 다운로드** 후 더블클릭.
    Windows 관리자 프롬프트 승인.
@@ -411,7 +457,7 @@ Gumroad에서 구매 → 이메일로 라이선스 키 수신 → Bot Guard 설�
    빨강=공격 차단, 황색=문제. 데스크톱 아이콘은 홈 대시보드,
    설정은 트레이 메뉴에서.
 
-## 무엇을 지키나
+### 🛡️ 무엇을 지키나
 
 | 위협 | Bot Guard 대응 |
 |---|---|
@@ -426,28 +472,28 @@ Gumroad에서 구매 → 이메일로 라이선스 키 수신 → Bot Guard 설�
 | 나라 전체의 노크 | **접속 허용 국가**: 예 홍콩+중국(HK,CN)이나 일본(JP) 선택. APNIC 국가 목록 다운로드해 CIDR로 변환, 방화벽 규칙 추가, 조용한 진행 창 표시. 자기 IP 먼저 허용, 제거 버튼으로 복구 |
 | 원격 도구 | AnyDesk / TeamViewer는 IT 지원을 위해 **기본 허용**, 체크 하나로 차단 가능 |
 
-## 초보자 우선 설계
+### 🌱 초보자 우선 설계
 
 - 원클릭 설치 마법사, 중앙 고정 크기 창, 조용한 일본식 로딩
 - 호흡등 모니터링: 로그를 읽지 않아도 보호가 보임
 - 데스크톱 아이콘은 홈 대시보드, 서비스 중지 시 시작할지 확인.
   트레이등을 꺼도 서비스는 보호 지속. 서비스 중지와 제거는 메뉴에
   명확히 표시, Windows 설치된 앱에도 표시
-- 대시보드는 기본 **이 PC만(127.0.0.1)**. 같은 네트워크 다른 PC
-  보기 옵션은 2FA 필수
+- 대시보드는 기본 **이 PC에서만 볼 수 있고** 다른 PC는 차단됩니다. 같은 네트워크 다른 PC 보기 옵션은 2FA 필수
 - 설정: 초보자 구역 위, 고급 아래, 모든 컨트롤에 마우스 오버 힌트,
   **5개 언어**(English, 繁體中文, 简体中文, 日本語, 한국어)
   동일 내용 도움말, 그림, Q&A
+- 설정을 열면 공인 IP와 LAN IP가 화이트리스트 칸에 자동 입력됩니다(삭제 가능, 자동 저장 없음). 언어 변경은 트레이·설정·모든 웹페이지에 즉시 적용, 재시작 불필요
 - 현지 시간 일별 로그, 30일 보관
 - 관리 페이지 선택적 TOTP 2FA
 - 현대 도구가 버린 오래된 **Windows Server 2012**에서도 동작
 
-## 스크린샷
+### 🖼️ 스크린샷
 
 ![Bot Guard 커버](images/BotGuard-Gumroad-cover.png)
 ![3단계 보호](images/BotGuard-Gumroad-gallery-3steps.png)
 
-## 무료 vs Pro
+### 💰 무료 vs Pro
 
 - **30일 체험:** 전 기능
 - **체험 후 무료:** 모니터링, 호흡등, 알림, 가짜 문 함정,
@@ -455,7 +501,18 @@ Gumroad에서 구매 → 이메일로 라이선스 키 수신 → Bot Guard 설�
 - **Pro:** Windows 서비스 보호(PC 시작과 함께) + 공격 IP 방화벽
   자동 차단 + 휴대폰 주간 보고서
 
-## 솔직한 한계
+### 🔒 신뢰와 검증
+
+Bot Guard는 비공개 소스이고 아직 서명되지 않았으며 관리자 권한이 필요합니다.
+작성자를 믿지 말고 직접 검증하세요: v0.13.73 `BotGuard-Setup.exe`의
+SHA256은 `0cb3425fbc47366f39c4852c18754ebec57280aed485d507a553a2e6b12d291c`
+(PowerShell에서 `certutil -hashfile .\BotGuard-Setup.exe SHA256`).
+텔레메트리 없음. 외부 연결은 Gumroad 라이선스 확인, 설치 시 공인 IP 조회,
+국가 잠금 적용 시 APNIC 목록, 직접 설정한 webhook뿐입니다. 네트워크 목록,
+설치 시 변경 사항, 제거 시 삭제 항목, VM 검증 단계(Process Monitor /
+Wireshark)는 [SECURITY.md](SECURITY.md#ko)를 보세요.
+
+### ⚠️ 솔직한 한계
 
 - IP 차단은 추측을 늦출 뿐. 강한 비밀번호, MFA, VPN, 업데이트,
   지원되는 Windows를 대체하지 않습니다.
