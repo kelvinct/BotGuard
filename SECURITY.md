@@ -21,10 +21,10 @@ non-critical PC first, and watch it with Process Monitor / Wireshark
 
 ### Verify the file you downloaded (SHA256)
 
-Current release: **v0.13.73**, `BotGuard-Setup.exe` (2,445,824 bytes)
+Current release: **v0.13.75**, `BotGuard-Setup.exe` (2,547,200 bytes)
 
 ```
-SHA256  0cb3425fbc47366f39c4852c18754ebec57280aed485d507a553a2e6b12d291c
+SHA256  0b89ec93c3560973fb5efefe17619734a37cc16f139125c54069c9ee9c40fd14
 ```
 
 On Windows, open PowerShell in the folder where you downloaded it:
@@ -43,7 +43,7 @@ official GitHub Release or Gumroad page only.
 
 ### VirusTotal
 
-- VirusTotal report for v0.13.73: **(link to be added by the author —
+- VirusTotal report for v0.13.75: **(link to be added by the author —
   upload `BotGuard-Setup.exe` at https://www.virustotal.com, then paste
   the analysis URL here and in the GitHub Release notes)**
 - You can also upload your downloaded copy yourself; its SHA256 should
@@ -103,9 +103,15 @@ Everything else is local:
   also sets default inbound policy to block — the Remove button
   restores it).
 - Ransomware canary: creates `BotGuard-哨兵檔案-do-not-edit.txt`
-  sentinel files in the install folder, Documents, Desktop and the
-  Public Documents/Desktop folders, and checks them every 30 seconds.
-  Detect-and-alert only; it never modifies your other files.
+  sentinel files in safe places (install folder,
+  `%ProgramData%\BotGuard\canary`, Public Documents/Desktop), and in
+  your Documents/Desktop only when Windows Defender Controlled
+  Folder Access is off or BotGuard.exe is an allowed app — it asks
+  Defender first (`Get-MpPreference`) and never attempts a write
+  Defender would block, so it does not appear in Windows Security
+  protection history. Settings shows which sentinels are active.
+  Checked every 30 seconds. Detect-and-alert only; it never
+  modifies your other files.
 - `%ProgramData%\BotGuard\` holds small licence records: trial start,
   a clock-rollback guard timestamp, and per-key activation records
   (key hash + machine fingerprint — never the key itself), so
@@ -128,9 +134,9 @@ Honestly, these remain and you may delete them by hand:
 - Firewall dropped-connection logging stays enabled (a standard
   Windows setting; turn it off in Windows Defender Firewall if you
   want it back).
-- Known issue in v0.13.73: the Startup shortcut is created as
-  "Bot Guard Monitor.lnk" but uninstall looks for "BotGuard.lnk", so
-  the Startup shortcut may remain; delete it by hand if present.
+- Fixed in v0.13.75: uninstall now removes both Startup shortcut
+  names ("Bot Guard Monitor.lnk" and the old "BotGuard.lnk"),
+  per-user and all-users.
 - If you applied the country lock, press its Remove button before
   uninstalling so the default inbound policy is restored first.
 
@@ -188,10 +194,10 @@ Process Monitor／Wireshark 觀察（步驟見下），確認行為同描述一�
 
 ### 驗證下載檔案（SHA256）
 
-目前版本：**v0.13.73**，`BotGuard-Setup.exe`（2,445,824 bytes）
+目前版本：**v0.13.75**，`BotGuard-Setup.exe`（2,547,200 bytes）
 
 ```
-SHA256  0cb3425fbc47366f39c4852c18754ebec57280aed485d507a553a2e6b12d291c
+SHA256  0b89ec93c3560973fb5efefe17619734a37cc16f139125c54069c9ee9c40fd14
 ```
 
 喺 Windows，喺下載檔案所在資料夾開 PowerShell：
@@ -208,7 +214,7 @@ certutil -hashfile .\BotGuard-Setup.exe SHA256
 
 ### VirusTotal
 
-- v0.13.73 嘅 VirusTotal 報告：**（連結待作者補上——喺
+- v0.13.75 嘅 VirusTotal 報告：**（連結待作者補上——喺
   https://www.virustotal.com 上載 `BotGuard-Setup.exe`，再將分析
   URL 貼喺呢度同 GitHub Release 說明）**
 - 你亦可以自己上載下載返嚟嗰份；SHA256 應該同上面相同，即係你睇緊
@@ -262,9 +268,13 @@ Bot Guard **冇遙測、冇分析追蹤、冇更新檢查、冇作者伺服器**
   `BotGuard Block AnyDesk/TeamViewer …`（只限你勾選嗰個選項；遠端
   工具預設允許），同 `BotGuard GeoAllow …`（只限你套用國家鎖，
   同時會將預設入站政策設為封鎖——移除掣會還原）。
-- 勒索軟件哨兵：喺安裝資料夾、文件、桌面同公用文件／桌面資料夾
-  建立 `BotGuard-哨兵檔案-do-not-edit.txt` 哨兵檔案，每 30 秒檢查
-  一次。只偵測同通知，永遠唔會改你其他檔案。
+- 勒索軟件哨兵：喺安全位置（安裝資料夾、`%ProgramData%\BotGuard\canary`、
+  公用文件／桌面）建立 `BotGuard-哨兵檔案-do-not-edit.txt` 哨兵檔案；
+  你嘅文件／桌面要 Windows Defender 受控資料夾存取關閉、或者
+  BotGuard.exe 係允許應用程式先會用——程式會先問 Defender
+  （`Get-MpPreference`），唔會嘗試寫入俾 Defender 封鎖嘅位置，
+  所以唔會出現喺 Windows 安全性保護歷程。設定會顯示邊啲哨兵
+  啟用緊。每 30 秒檢查一次。只偵測同通知，永遠唔會改你其他檔案。
 - `%ProgramData%\BotGuard\` 存細小授權記錄：試用開始時間、防止
   時鐘撥慢嘅時間戳，同每條碼嘅啟用記錄（授權碼哈希＋機器指紋——
   永遠唔存授權碼本身），等同機卸載／重裝唔會重置試用或者燒多個
@@ -283,9 +293,9 @@ Bot Guard **冇遙測、冇分析追蹤、冇更新檢查、冇作者伺服器**
   靠重裝重置；唔想要可以刪走成個資料夾）。
 - 防火牆被丟棄連線記錄會保持開啟（標準 Windows 設定；想還原可以
   喺 Windows Defender 防火牆關閉）。
-- v0.13.73 已知問題：開機啟動捷徑建立時叫「Bot Guard Monitor.lnk」，
-  但卸載搵嘅係「BotGuard.lnk」，所以開機捷徑可能殘留；見到就手動
-  刪除。
+- v0.13.75 已修：卸載而家會刪走兩個開機捷徑名
+  （「Bot Guard Monitor.lnk」同舊名「BotGuard.lnk」），
+  用戶同全部用戶位置都清。
 - 如果你套用過國家鎖，卸載之前先撳移除掣，等預設入站政策先還原。
 
 ### 喺 VM 試用，自己觀察
@@ -337,10 +347,10 @@ Process Monitor／Wireshark 观察（步骤见下），确认行为与描述一�
 
 ### 验证下载文件（SHA256）
 
-当前版本：**v0.13.73**，`BotGuard-Setup.exe`（2,445,824 bytes）
+当前版本：**v0.13.75**，`BotGuard-Setup.exe`（2,547,200 bytes）
 
 ```
-SHA256  0cb3425fbc47366f39c4852c18754ebec57280aed485d507a553a2e6b12d291c
+SHA256  0b89ec93c3560973fb5efefe17619734a37cc16f139125c54069c9ee9c40fd14
 ```
 
 在 Windows，在下载文件所在文件夹打开 PowerShell：
@@ -357,7 +367,7 @@ certutil -hashfile .\BotGuard-Setup.exe SHA256
 
 ### VirusTotal
 
-- v0.13.73 的 VirusTotal 报告：**（链接待作者补上——在
+- v0.13.75 的 VirusTotal 报告：**（链接待作者补上——在
   https://www.virustotal.com 上传 `BotGuard-Setup.exe`，再把分析
   URL 贴在这里和 GitHub Release 说明）**
 - 你也可以自己上传下载的那份；SHA256 应该与上面相同，即你看的是
@@ -411,9 +421,13 @@ Bot Guard **无遥测、无分析追踪、无更新检查、无作者服务器**
   `BotGuard Block AnyDesk/TeamViewer …`（只限你勾选那个选项；远程
   工具默认允许），和 `BotGuard GeoAllow …`（只限你应用国家锁，
   同时会把默认入站策略设为封锁——移除按钮会恢复）。
-- 勒索软件哨兵：在安装文件夹、文档、桌面和公用文档／桌面文件夹
-  创建 `BotGuard-哨兵檔案-do-not-edit.txt` 哨兵文件，每 30 秒检查
-  一次。只检测和通知，永远不会改你的其他文件。
+- 勒索软件哨兵：在安全位置（安装文件夹、`%ProgramData%\BotGuard\canary`、
+  公用文档／桌面）创建 `BotGuard-哨兵檔案-do-not-edit.txt` 哨兵文件；
+  你的文档／桌面要 Windows Defender 受控文件夹存取关闭、或者
+  BotGuard.exe 是允许应用才会用——程序会先问 Defender
+  （`Get-MpPreference`），不会尝试写入会被 Defender 封锁的位置，
+  所以不会出现在 Windows 安全性保护历程。设置会显示哪些哨兵
+  已启用。每 30 秒检查一次。只检测和通知，永远不会改你的其他文件。
 - `%ProgramData%\BotGuard\` 存小授权记录：试用开始时间、防止时钟
   拨慢的时间戳，和每条码的激活记录（授权码哈希＋机器指纹——永远
   不存授权码本身），让同机卸载／重装不会重置试用或烧掉另一个
@@ -432,9 +446,9 @@ Bot Guard **无遥测、无分析追踪、无更新检查、无作者服务器**
   靠重装重置；不想要可以删掉整个文件夹）。
 - 防火墙被丢弃连接记录会保持开启（标准 Windows 设置；想恢复可以
   在 Windows Defender 防火墙关闭）。
-- v0.13.73 已知问题：开机启动快捷方式创建时叫“Bot Guard Monitor.lnk”，
-  但卸载找的是“BotGuard.lnk”，所以开机快捷方式可能残留；看到就
-  手动删除。
+- v0.13.75 已修：卸载现在会删掉两个开机快捷方式名
+  （“Bot Guard Monitor.lnk”和旧名“BotGuard.lnk”），
+  用户和全部用户位置都清。
 - 如果你应用过国家锁，卸载之前先按移除按钮，让默认入站策略先恢复。
 
 ### 在 VM 试用，自己观察
@@ -490,10 +504,10 @@ Bot Guard は**現在クローズドソースで、コード署名もまだあ�
 
 ### ダウンロードしたファイルの検証（SHA256）
 
-現在のリリース：**v0.13.73**、`BotGuard-Setup.exe`（2,445,824 bytes）
+現在のリリース：**v0.13.75**、`BotGuard-Setup.exe`（2,547,200 bytes）
 
 ```
-SHA256  0cb3425fbc47366f39c4852c18754ebec57280aed485d507a553a2e6b12d291c
+SHA256  0b89ec93c3560973fb5efefe17619734a37cc16f139125c54069c9ee9c40fd14
 ```
 
 Windows で、ダウンロードしたフォルダーで PowerShell を開きます：
@@ -512,7 +526,7 @@ Release か Gumroad ページからのみ再ダウンロードしてください
 
 ### VirusTotal
 
-- v0.13.73 の VirusTotal レポート：**（リンクは作者が追加予定——
+- v0.13.75 の VirusTotal レポート：**（リンクは作者が追加予定——
   https://www.virustotal.com で `BotGuard-Setup.exe` をアップロードし、
   分析 URL をここと GitHub Release ノートに貼る）**
 - 自分でダウンロードしたコピーをアップロードすることもできます。
@@ -572,11 +586,7 @@ PC に残ります。外部接続は次の場合だけです：
   した場合のみ。リモートツールは既定で許可）、
   `BotGuard GeoAllow …`（国ロックを適用した場合のみ。既定の受信
   ポリシーもブロックに設定され、削除ボタンで戻ります）。
-- ランサムウェア番兵：インストールフォルダー、ドキュメント、
-  デスクトップ、パブリックのドキュメント／デスクトップに
-  `BotGuard-哨兵檔案-do-not-edit.txt` 番兵ファイルを作成し、
-  30 秒ごとに確認します。検知と通知のみで、他のファイルは
-  決して変更しません。
+- ランサムウェア番兵：安全な場所（インストールフォルダー、`%ProgramData%\BotGuard\canary`、パブリック ドキュメント／デスクトップ）に `BotGuard-哨兵檔案-do-not-edit.txt` 番兵ファイルを作成します。ドキュメント／デスクトップは、Windows Defender のコントロールされたフォルダーアクセスがオフ、または BotGuard.exe が許可アプリの場合のみ使います。先に Defender へ問い合わせ（`Get-MpPreference`）、ブロックされる書き込みは試みないため、Windows セキュリティの保護履歴には出ません。設定に有効な番兵が表示されます。30 秒ごとに確認。検知と通知のみで、他のファイルは決して変更しません。
 - `%ProgramData%\BotGuard\` には小さなライセンス記録があります：
   トライアル開始、時計巻き戻し防止タイムスタンプ、キーごとの
   有効化記録（キーのハッシュ＋マシン指紋——キー自体は決して保存
@@ -600,10 +610,7 @@ PC に残ります。外部接続は次の場合だけです：
 - ファイアウォール破棄接続ログは有効なままです（標準の Windows
   設定。戻したい場合は Windows Defender ファイアウォールで
   オフにしてください）。
-- v0.13.73 の既知の問題：スタートアップショートカットは
-  「Bot Guard Monitor.lnk」として作成されますが、アンインストールは
-  「BotGuard.lnk」を探すため、スタートアップショートカットが残る
-  場合があります。あれば手動で削除してください。
+- v0.13.75 で修正：アンインストールはスタートアップショートカットの両方の名前（「Bot Guard Monitor.lnk」と旧名「BotGuard.lnk」）を、ユーザー用と全ユーザー用の両方から削除します。
 - 国ロックを適用した場合は、アンインストール前に削除ボタンを押し、
   既定の受信ポリシーを先に戻してください。
 
@@ -667,10 +674,10 @@ Bot Guard는 **현재 비공개 소스이며 아직 코드 서명이 없습니�
 
 ### 다운로드한 파일 검증 (SHA256)
 
-현재 릴리스: **v0.13.73**, `BotGuard-Setup.exe` (2,445,824 bytes)
+현재 릴리스: **v0.13.75**, `BotGuard-Setup.exe` (2,547,200 bytes)
 
 ```
-SHA256  0cb3425fbc47366f39c4852c18754ebec57280aed485d507a553a2e6b12d291c
+SHA256  0b89ec93c3560973fb5efefe17619734a37cc16f139125c54069c9ee9c40fd14
 ```
 
 Windows에서 다운로드한 폴더에서 PowerShell을 여세요:
@@ -689,7 +696,7 @@ Gumroad 페이지에서만 다시 다운로드하세요.
 
 ### VirusTotal
 
-- v0.13.73 VirusTotal 보고서: **(링크는 작성자가 추가 예정 —
+- v0.13.75 VirusTotal 보고서: **(링크는 작성자가 추가 예정 —
   https://www.virustotal.com 에서 `BotGuard-Setup.exe`를 업로드한 뒤
   분석 URL을 여기와 GitHub Release 노트에 붙여넣기)**
 - 직접 다운로드한 사본을 업로드할 수도 있습니다. SHA256이 위와
@@ -748,9 +755,7 @@ Bot Guard에는 **텔레메트리도, 분석 추적도, 업데이트 확인도, 
   (해당 옵션을 체크한 경우에만. 원격 도구는 기본 허용),
   `BotGuard GeoAllow …`(국가 잠금을 적용한 경우에만. 기본 인바운드
   정책도 차단으로 설정되며 제거 버튼으로 복원됩니다).
-- 랜섬웨어 감시: 설치 폴더, 문서, 바탕 화면, 공용 문서/바탕 화면에
-  `BotGuard-哨兵檔案-do-not-edit.txt` 감시 파일을 만들고 30초마다
-  확인합니다. 탐지와 알림만 하며 다른 파일은 절대 수정하지 않습니다.
+- 랜섬웨어 감시: 안전한 위치(설치 폴더, `%ProgramData%\BotGuard\canary`, 공용 문서/바탕화면)에 `BotGuard-哨兵檔案-do-not-edit.txt` 감시 파일을 만듭니다. 문서/바탕화면은 Windows Defender 제어된 폴더 액세스가 꺼져 있거나 BotGuard.exe가 허용된 앱일 때만 사용합니다. 먼저 Defender에 묻고(`Get-MpPreference`) 차단될 쓰기는 시도하지 않으므로 Windows 보안 보호 기록에 나타나지 않습니다. 설정에 활성 감시 파일이 표시됩니다. 30초마다 확인. 탐지와 알림만 하며 다른 파일은 절대 수정하지 않습니다.
 - `%ProgramData%\BotGuard\`에는 작은 라이선스 기록이 있습니다:
   체험 시작, 시계 되돌리기 방지 타임스탬프, 키별 활성화 기록
   (키 해시 + 기기 지문 — 키 자체는 절대 저장하지 않음). 같은 PC에서
@@ -772,10 +777,7 @@ Bot Guard에는 **텔레메트리도, 분석 추적도, 업데이트 확인도, 
   삭제하세요).
 - 방화벽 삭제된 연결 로그는 활성화된 상태로 남습니다(표준 Windows
   설정. 되돌리려면 Windows Defender 방화벽에서 끄세요).
-- v0.13.73 알려진 문제: 시작 프로그램 바로 가기는
-  "Bot Guard Monitor.lnk"로 만들어지지만 제거는 "BotGuard.lnk"를
-  찾으므로 시작 프로그램 바로 가기가 남을 수 있습니다. 있으면
-  수동으로 삭제하세요.
+- v0.13.75에서 수정: 제거 시 시작 프로그램 바로 가기의 두 이름("Bot Guard Monitor.lnk"와 옛 이름 "BotGuard.lnk")을 사용자용과 전체 사용자용 모두에서 삭제합니다.
 - 국가 잠금을 적용했다면 제거 전에 제거 버튼을 눌러 기본 인바운드
   정책을 먼저 복원하세요.
 
