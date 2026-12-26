@@ -21,11 +21,13 @@ non-critical PC first, and watch it with Process Monitor / Wireshark
 
 ### Verify the file you downloaded (SHA256)
 
-Current release: **v0.13.75**, `BotGuard-Setup.exe` (2,547,200 bytes)
+Current release: **v0.13.83**, `BotGuard-Setup.exe` (3,193,856 bytes)
 
 ```
-SHA256  0b89ec93c3560973fb5efefe17619734a37cc16f139125c54069c9ee9c40fd14
+SHA256  de2789d775e3755d0f113c6cbfd3b091baf81bd4cf238a05dbab2cd9544599da
 ```
+
+**v0.13.82 hardening (honest limits):** the exe runs asInvoker — UAC appears only for setup, service control, Settings save when the config is not writable, country-lock apply/remove and uninstall. Licence/trial records are HMAC-protected by a random machine secret (DPAPI-encrypted in ProgramData): hand-editing `botguard.conf` to claim Pro, copying records to another PC, or editing trial dates no longer works, and existing legit users migrate automatically. This does **not** stop someone who already runs code/admin on your PC (they can patch the exe or delete ProgramData) — no local licence check can. Dashboard/admin pages refuse public Host names (DNS-rebinding) and cross-site POSTs (CSRF), so use `localhost`/IP address, not a DDNS hostname, for the dashboard. Uninstall restores your previous default inbound firewall policy before removing BotGuard rules; ProgramData activation/trial state is kept so reinstall cannot reset the trial/seat.
 
 On Windows, open PowerShell in the folder where you downloaded it:
 
@@ -43,7 +45,7 @@ official GitHub Release or Gumroad page only.
 
 ### VirusTotal
 
-- VirusTotal report for v0.13.75: **(link to be added by the author —
+- VirusTotal report for v0.13.83: **(link to be added by the author —
   upload `BotGuard-Setup.exe` at https://www.virustotal.com, then paste
   the analysis URL here and in the GitHub Release notes)**
 - You can also upload your downloaded copy yourself; its SHA256 should
@@ -52,6 +54,40 @@ official GitHub Release or Gumroad page only.
   service and edits firewall rules looks suspicious to scanners by
   design. Judge the report by *which* engines flag it and why, not only
   the count.
+
+### If your browser or antivirus flags it (false positives)
+
+Why it happens: Bot Guard is **unsigned**, each release is a **new hash**
+with no reputation, it arrives via **browser download**, and it
+legitimately installs a **Windows service**, edits **firewall rules**
+and runs plain **PowerShell** commands. Heuristic scanners flag that
+combination even for honest software. v0.13.83 removed legacy
+PowerShell arguments scanners often flag (internal commands now use
+only `-NoProfile -NonInteractive -Command`) and reworded help text,
+without hiding or obfuscating anything. Honest limit: **nobody can
+guarantee** a scanner will not flag an unsigned new file.
+
+Do this, in order:
+
+1. **Verify SHA256** (above) and download only from the official
+   GitHub Release or Gumroad page. Hash mismatch = delete, do not run.
+2. **Browser blocked it:** Chrome/Edge Downloads → **Keep**, then
+   verify the hash before running.
+3. **SmartScreen:** More info → Run anyway, only after the hash matches.
+4. **VirusTotal:** upload your copy at https://www.virustotal.com,
+   confirm the SHA256 shown equals the published hash, and judge
+   *which* engines flag it and why — generic/heuristic names on a new
+   unsigned file are expected; a specific malware family name is not.
+5. **Tell the seller** the antivirus name + detection name + hash.
+   The developer then submits the file to Microsoft Defender as a
+   false positive (software-developer submission:
+   https://www.microsoft.com/en-us/wdsi/filesubmission) and appeals
+   to each flagging vendor's false-positive form with the hash,
+   product page and VirusTotal link.
+6. **Long term:** code signing (planned once sales cover the
+   certificate) plus download reputation on a stable signed hash is
+   what makes these warnings fade. Until then, steps 1-4 are the
+   verification path — never disable your antivirus to install.
 
 ### Network behaviour — the complete list
 
@@ -69,17 +105,34 @@ connections happen only in these cases:
 
 Everything else is local:
 
-- The dashboard listens on port 3000 (falls forward to 3020 if taken).
-  The socket binds all interfaces, but human pages (dashboard, stats,
-  check, log, help, upgrade) answer **only this PC (127.0.0.1)** by
-  default; anyone else gets a plain `Forbidden` with no data. Viewing
-  from another PC is an explicit Settings option that additionally
-  requires 2FA login. Never port-forward this port to the internet.
+- The dashboard listens on port 3000 (falls forward to 3020 if taken)
+  and **truly binds 127.0.0.1 only by default** — this PC only, not
+  merely access-controlled, so other PCs cannot even connect.
+  Viewing from another PC is an explicit Settings option: only after
+  you enable it **and** set up 2FA **and restart the service** does
+  it bind all interfaces, and the other PC must pass 2FA login
+  (without 2FA it stays on 127.0.0.1). Never port-forward this port
+  to the internet.
+
 - Fake-door trap ports (default 23, 2323, 5900, 6379, 9200, 11211,
-  2375, 27017, plus fake AI ports 11434, 1234, 7860) listen for
+  2375, 27017, plus fake AI ports 11434, 1234, 7860, 8188 (ComfyUI), 5001 (KoboldCpp)) listen for
   scanners; a port already used by a real service is skipped.
 - Login monitoring reads the local Windows Security event log
   (4625/4624, SQL 18456, OpenSSH) — it does not send it anywhere.
+
+- Anti-AI web guard (same dashboard port, local only): requests are
+  scored from crawler/secret-file/rate signals, a per-install hidden
+  honeypot link, header/UA mismatches (capped; missing headers alone
+  never ban), sub-second behaviour, and strong prompt-injection
+  probes (never decisive alone) into allow / challenge / block.
+  High-confidence scrapers may receive **bounded** fake maze pages
+  slowly (defaults: depth 6, 64 pages; clamped depth 1–8, pages
+  8–256, page <8 KB, terminal page ends the maze; tarpit hold
+  5–120s, concurrent 1–64, per-IP cap 2, signed tokens). Suspicious
+  browsers may get a small SHA-256 proof-of-work check (difficulty
+  12–20, default 16; signed 10-minute challenge, 30-minute proof
+  cookie, no tracking cookie). Localhost/LAN/whitelist/API traffic
+  is exempt. Nothing here connects out.
 
 ### What install changes on your PC
 
@@ -94,14 +147,24 @@ Everything else is local:
   `HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\BotGuard`
   (so it appears in Installed Apps).
 - Enables Windows Firewall dropped-connection logging
-  (`pfirewall.log`) for port-scan detection.
+  (`pfirewall.log`, IPv4 and IPv6) for port-scan / decoy / subnet
+  detection; Bot Guard verifies/re-enables it at startup and the
+  security check warns if the log is missing/empty.
 - Firewall rules it may create, all named with the `BotGuard` prefix so
   you can audit them in Windows Defender Firewall: `BotGuard Ban <IP>`,
   `BotGuard Blacklist …`, `BotGuard Block AnyDesk/TeamViewer …` (only
   if you tick that option; remote tools are allowed by default), and
-  `BotGuard GeoAllow …` (only if you apply the country lock, which
-  also sets default inbound policy to block — the Remove button
-  restores it).
+  `BotGuard GeoAllow …` (only if you apply the country lock).
+  **Country-lock warning:** applying sets the default inbound policy
+  to Block for **all** ports/protocols (not just the listed ports),
+  after saving your previous policy and preserving your own IP/LAN
+  (APNIC IPv4 **and IPv6** ranges for every listed country).
+  Custom/RDP/VPN/game ports without an existing allow rule will stop
+  working from the internet; **existing allow rules stay and can
+  still let other countries reach a port, including over IPv6** —
+  review them yourself. A changed dynamic public IP can lock remote
+  access out. Remove restores your previous default policy (and
+  keeps own-IP/LAN lifelines if restoring fails).
 - Ransomware canary: creates `BotGuard-哨兵檔案-do-not-edit.txt`
   sentinel files in safe places (install folder,
   `%ProgramData%\BotGuard\canary`, Public Documents/Desktop), and in
@@ -112,6 +175,20 @@ Everything else is local:
   protection history. Settings shows which sentinels are active.
   Checked every 30 seconds. Detect-and-alert only; it never
   modifies your other files.
+  If YOU deleted a sentinel yourself, press **"I deleted it myself"** in Settings — Bot Guard forgets the missing file and plants a fresh one. If ransomware may have deleted it, do not press it.
+- Secrets in `botguard.conf` (`admin_token`, `two_factor_secret`,
+  `alert_webhook`) are stored **DPAPI-encrypted** on Windows
+  (`dpapi1:<base64>`; legacy plaintext is migrated on load, and
+  every save re-encrypts). DPAPI uses **local-machine scope** —
+  necessary because the settings GUI runs as you while the service
+  runs as LocalSystem. Honest limit: any process/user **on this
+  PC** that can read `botguard.conf` can also decrypt it; what it
+  stops is a copied file / backup / stolen disk image being useful
+  on **another** PC. Moving the config to a new PC means
+  re-entering these three secrets there (an undecryptable value is
+  treated as unset, never as a usable secret). If DPAPI itself
+  fails, the value is stored unencrypted that save and a warning
+  is logged.
 - `%ProgramData%\BotGuard\` holds small licence records: trial start,
   a clock-rollback guard timestamp, and per-key activation records
   (key hash + machine fingerprint — never the key itself), so
@@ -123,7 +200,7 @@ Everything else is local:
 Tray menu → Uninstall, or Windows Settings → Installed Apps → Bot
 Guard. It stops and deletes the service, deletes **all** firewall rules
 whose name starts with `BotGuard`, removes the registry entry,
-shortcuts and the install folder (settings, logs, bans).
+shortcuts and the install folder (settings, logs, bans). Firewall cleanup deletes only validated exact rule names with the prefixes `BotGuard Ban `, `BotGuard Blacklist `, `BotGuard GeoAllow ` and `BotGuard Block ` — it does not delete other vendors' rules, and by itself it does **not** restore a country-lock default inbound Block policy (see below).
 
 Honestly, these remain and you may delete them by hand:
 
@@ -134,11 +211,13 @@ Honestly, these remain and you may delete them by hand:
 - Firewall dropped-connection logging stays enabled (a standard
   Windows setting; turn it off in Windows Defender Firewall if you
   want it back).
-- Fixed in v0.13.75: uninstall now removes both Startup shortcut
+- Uninstall removes both Startup shortcut
   names ("Bot Guard Monitor.lnk" and the old "BotGuard.lnk"),
   per-user and all-users.
-- If you applied the country lock, press its Remove button before
-  uninstalling so the default inbound policy is restored first.
+- If you applied the country lock, press its Remove button **before**
+  uninstalling so your previous default inbound policy is restored
+  first; uninstall alone deletes the GeoAllow rules but leaves a
+  default inbound Block policy in place.
 
 ### Try it in a VM and watch it yourself
 
@@ -194,11 +273,13 @@ Process Monitor／Wireshark 觀察（步驟見下），確認行為同描述一�
 
 ### 驗證下載檔案（SHA256）
 
-目前版本：**v0.13.75**，`BotGuard-Setup.exe`（2,547,200 bytes）
+目前版本：**v0.13.83**，`BotGuard-Setup.exe`（3,193,856 bytes）
 
 ```
-SHA256  0b89ec93c3560973fb5efefe17619734a37cc16f139125c54069c9ee9c40fd14
+SHA256  de2789d775e3755d0f113c6cbfd3b091baf81bd4cf238a05dbab2cd9544599da
 ```
+
+**v0.13.82 加固（誠實限制）：** exe 以 asInvoker 運行——只有安裝、服務控制、設定檔不可寫時儲存設定、國家鎖定套用/移除、解除安裝先彈 UAC。授權/試用紀錄由隨機機器密鑰 HMAC 保護（ProgramData 內 DPAPI 加密）：手改 `botguard.conf` 冒充 Pro、複製紀錄去另一部機、改試用日期都唔再得；現有合法用戶自動遷移。呢個**唔能夠**阻止已經喺你部機執行程式/管理員嘅人（佢可以改 exe 或刪 ProgramData）——任何本地授權檢查都做唔到。儀表板/管理頁拒絕公開 Host 名（DNS rebinding）同跨站 POST（CSRF），所以儀表板要用 `localhost`/IP，唔好用 DDNS 主機名。解除安裝會先還原你之前嘅預設入站防火牆政策，先刪 BotGuard 規則；ProgramData 啟用/試用狀態會保留，重裝唔可以重置試用/名額。
 
 喺 Windows，喺下載檔案所在資料夾開 PowerShell：
 
@@ -214,7 +295,7 @@ certutil -hashfile .\BotGuard-Setup.exe SHA256
 
 ### VirusTotal
 
-- v0.13.75 嘅 VirusTotal 報告：**（連結待作者補上——喺
+- v0.13.83 嘅 VirusTotal 報告：**（連結待作者補上——喺
   https://www.virustotal.com 上載 `BotGuard-Setup.exe`，再將分析
   URL 貼喺呢度同 GitHub Release 說明）**
 - 你亦可以自己上載下載返嚟嗰份；SHA256 應該同上面相同，即係你睇緊
@@ -222,6 +303,34 @@ certutil -hashfile .\BotGuard-Setup.exe SHA256
 - 預期會有部分啟發式偵測：一個未簽名、會安裝服務同改防火牆規則嘅
   程式，本身就會令掃描器覺得可疑。判斷報告時睇*邊啲*引擎標記同
   原因，唔好淨係睇數量。
+
+### 如果瀏覽器或者防毒標記佢（誤判）
+
+點解會咁：Bot Guard **未簽名**、每個版本都係**新 hash** 冇信譽紀錄、
+經**瀏覽器下載**，而且真係會安裝 **Windows 服務**、改**防火牆規則**、
+行明文 **PowerShell** 指令。呢個組合正正係啟發式掃描器最易標記嘅，
+老實軟件都一樣。v0.13.83 已移除掃描器常標記嘅舊 PowerShell 參數
+（內部指令而家只用 `-NoProfile -NonInteractive -Command`），說明文字
+亦已改寫，冇隱藏或者混淆任何嘢。老實講：**冇人可以保證**掃描器
+唔會標記一個未簽名嘅新檔案。
+
+順序咁做：
+
+1. **核對 SHA256**（上面），只喺官方 GitHub Release 或者 Gumroad 下載。
+   Hash 唔啱就刪，唔好運行。
+2. **瀏覽器阻擋下載：** Chrome/Edge 下載頁揀**保留**，之後先核對 hash。
+3. **SmartScreen：** 其他資訊 → 仍要執行，只限 hash 啱咗之後。
+4. **VirusTotal：** 喺 https://www.virustotal.com 上載你嗰份，確認顯示
+   嘅 SHA256 同已發布嘅一樣；睇*邊啲*引擎標記同原因，唔好淨睇數目——
+   新未簽名檔案有 generic/heuristic 名稱係預期之內，具體惡意軟件
+   家族名稱就唔係。
+5. **話俾賣家知**防毒名稱＋偵測名稱＋hash。開發者會向 Microsoft
+   Defender 提交誤判（軟件開發者提交：
+   https://www.microsoft.com/en-us/wdsi/filesubmission），並向每個
+   標記嘅廠商嘅誤判表格申訴，附 hash、產品頁同 VirusTotal 連結。
+6. **長遠：** 程式碼簽名（銷售足以支付證書成本就會做）加穩定簽名 hash
+   嘅下載信譽，先會令警告慢慢消失。喺嗰之前，第 1-4 步就係驗證方法
+   ——千祈唔好為安裝而關閉防毒。
 
 ### 網絡行為——完整清單
 
@@ -238,16 +347,28 @@ Bot Guard **冇遙測、冇分析追蹤、冇更新檢查、冇作者伺服器**
 
 其他一切都係本機：
 
-- 儀表板監聽 3000 端口（俾人用咗就順延去 3020）。Socket 綁定所有
-  網絡介面，但俾人睇嘅頁面（儀表板、統計、檢查、記錄、說明、升級）
-  預設**只回應呢部電腦（127.0.0.1）**；其他人只會得到冇數據嘅
-  `Forbidden`。用另一部電腦睇係設定入面要明示開啟嘅選項，而且
-  額外要求 2FA 登入。永遠唔好將呢個端口轉發去互聯網。
+- 儀表板監聽 3000 端口（俾人用咗就順延去 3020），預設**真係只綁
+  127.0.0.1**——只限呢部電腦，唔係淨係存取控制，其他電腦連連線都唔得。
+  用另一部電腦睇係設定入面要明示開啟嘅選項：開選項＋設定 2FA＋
+  **重新啟動服務**之後先會綁所有介面，對方要過 2FA 登入
+  （冇 2FA 就保持只綁 127.0.0.1）。永遠唔好將呢個端口轉發去互聯網。
+
 - 捉賊假門端口（預設 23、2323、5900、6379、9200、11211、2375、
-  27017，加假 AI 端口 11434、1234、7860）監聽掃描者；已經有真服務
+  27017，加假 AI 端口 11434, 1234, 7860, 8188 (ComfyUI), 5001 (KoboldCpp)）監聽掃描者；已經有真服務
   用緊嘅端口會自動跳過。
 - 登入監察讀取本機 Windows 安全性事件記錄（4625／4624、SQL 18456、
   OpenSSH）——唔會將記錄送去任何地方。
+
+- 抗 AI 網頁守衛（同儀表板端口，只限本機處理）：按爬蟲／秘密檔案／
+  速率訊號、每部機獨有嘅隱藏誘餌連結、標頭／UA 矛盾（有上限；
+  淨係缺標頭永遠唔封）、秒內行為、強提示注入試探（永遠唔會單獨
+  決定）評分，分允許／挑戰／封鎖。高信心抓取者可能慢慢收到
+  **有上限**嘅假迷宮頁（預設深度 6、64 頁；鉗制深度 1–8、頁數
+  8–256、每頁 <8 KB、終點頁結束迷宮；慢送停留 5–120 秒、同時
+  1–64、每 IP 上限 2、簽名權杖）。可疑瀏覽器可能做小型 SHA-256
+  工作量證明（難度 12–20，預設 16；簽名挑戰 10 分鐘、證明 cookie
+  30 分鐘、冇追蹤 cookie）。本機／LAN／白名單／API 豁免。呢部分
+  唔會向外連線。
 
 ### 安裝會改你部電腦乜嘢
 
@@ -261,13 +382,20 @@ Bot Guard **冇遙測、冇分析追蹤、冇更新檢查、冇作者伺服器**
 - 登錄檔：只有
   `HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\BotGuard`
   （等佢出現喺已安裝應用程式）。
-- 開啟 Windows 防火牆被丟棄連線記錄（`pfirewall.log`），用嚟偵測
-  端口掃描。
+- 開啟 Windows 防火牆被丟棄連線記錄
+  （`pfirewall.log`，IPv4 同 IPv6），用嚟偵測端口掃描／誘餌／子網；
+  Bot Guard 啟動時會驗證／重新開啟，記錄缺失／空白時安全檢查會警告。
 - 可能建立嘅防火牆規則全部以 `BotGuard` 開頭，方便你喺 Windows
   Defender 防火牆審核：`BotGuard Ban <IP>`、`BotGuard Blacklist …`、
   `BotGuard Block AnyDesk/TeamViewer …`（只限你勾選嗰個選項；遠端
-  工具預設允許），同 `BotGuard GeoAllow …`（只限你套用國家鎖，
-  同時會將預設入站政策設為封鎖——移除掣會還原）。
+  工具預設允許），同 `BotGuard GeoAllow …`（只限你套用國家鎖）。
+  **國家鎖警告：**套用會先儲存你之前嘅政策、保留你自己 IP／LAN，
+  然後將預設入站政策設為封鎖，涵蓋**所有**端口／協議（唔只列出
+  嘅端口；每個所選國家用 APNIC IPv4 **同 IPv6** 範圍）。冇現有
+  允許規則嘅自訂／RDP／VPN／遊戲端口會由互聯網入唔到；**現有
+  允許規則會保留，仍可能俾其他國家入到某個端口，包括 IPv6**——
+  請自己檢查。動態公用 IP 變咗可能鎖死遠端存取。移除掣恢復你
+  之前嘅預設政策（還原失敗會保留自己 IP／LAN 救命規則）。
 - 勒索軟件哨兵：喺安全位置（安裝資料夾、`%ProgramData%\BotGuard\canary`、
   公用文件／桌面）建立 `BotGuard-哨兵檔案-do-not-edit.txt` 哨兵檔案；
   你嘅文件／桌面要 Windows Defender 受控資料夾存取關閉、或者
@@ -275,6 +403,16 @@ Bot Guard **冇遙測、冇分析追蹤、冇更新檢查、冇作者伺服器**
   （`Get-MpPreference`），唔會嘗試寫入俾 Defender 封鎖嘅位置，
   所以唔會出現喺 Windows 安全性保護歷程。設定會顯示邊啲哨兵
   啟用緊。每 30 秒檢查一次。只偵測同通知，永遠唔會改你其他檔案。
+  如果係你自己刪咗哨兵，喺設定撳**「係我自己刪嘅」**——Bot Guard 會忘記缺失檔案並重新放置；如果可能係勒索軟件刪，唔好撳。
+- `botguard.conf` 入面嘅秘密（`admin_token`、`two_factor_secret`、
+  `alert_webhook`）喺 Windows 用 **DPAPI 加密**儲存
+  （`dpapi1:<base64>`；舊明文載入時會遷移，每次儲存再加密）。
+  DPAPI 用**本機範圍**——因為設定介面以你身份運行，服務以
+  LocalSystem 運行。誠實限制：**呢部電腦上**任何讀到
+  `botguard.conf` 嘅程序／用戶都可以解密；佢阻止嘅係抄走嘅檔案／
+  備份／被盜磁碟映像喺**另一部**電腦有用。將設定搬去新電腦要
+  喺嗰邊重新輸入呢三個秘密（解唔到嘅值當未設定，永遠唔當可用
+  秘密）。如果 DPAPI 本身失敗，嗰次儲存會以未加密存入並記錄警告。
 - `%ProgramData%\BotGuard\` 存細小授權記錄：試用開始時間、防止
   時鐘撥慢嘅時間戳，同每條碼嘅啟用記錄（授權碼哈希＋機器指紋——
   永遠唔存授權碼本身），等同機卸載／重裝唔會重置試用或者燒多個
@@ -284,7 +422,7 @@ Bot Guard **冇遙測、冇分析追蹤、冇更新檢查、冇作者伺服器**
 
 工作列選單→卸載，或者 Windows 設定→已安裝應用程式→Bot Guard。
 佢會停止並刪除服務，刪除**所有**名稱以 `BotGuard` 開頭嘅防火牆
-規則，移除登錄檔項目、捷徑同安裝資料夾（設定、記錄、封鎖名單）。
+規則，移除登錄檔項目、捷徑同安裝資料夾（設定、記錄、封鎖名單）。 防火牆清理只刪除已驗證嘅確切規則名，前綴限 `BotGuard Ban `、`BotGuard Blacklist `、`BotGuard GeoAllow ` 同 `BotGuard Block `——唔會刪其他廠商規則，本身亦**唔會**還原國家鎖嘅預設入站封鎖政策（見下）。
 
 老實講，以下會剩低，你可以手動刪除：
 
@@ -293,10 +431,11 @@ Bot Guard **冇遙測、冇分析追蹤、冇更新檢查、冇作者伺服器**
   靠重裝重置；唔想要可以刪走成個資料夾）。
 - 防火牆被丟棄連線記錄會保持開啟（標準 Windows 設定；想還原可以
   喺 Windows Defender 防火牆關閉）。
-- v0.13.75 已修：卸載而家會刪走兩個開機捷徑名
+- 卸載會刪走兩個開機捷徑名
   （「Bot Guard Monitor.lnk」同舊名「BotGuard.lnk」），
   用戶同全部用戶位置都清。
-- 如果你套用過國家鎖，卸載之前先撳移除掣，等預設入站政策先還原。
+- 如果你套用過國家鎖，卸載**之前**先撳移除掣，等你之前嘅預設入站
+  政策先還原；淨係卸載會刪 GeoAllow 規則，但會留低預設入站封鎖政策。
 
 ### 喺 VM 試用，自己觀察
 
@@ -347,11 +486,13 @@ Process Monitor／Wireshark 观察（步骤见下），确认行为与描述一�
 
 ### 验证下载文件（SHA256）
 
-当前版本：**v0.13.75**，`BotGuard-Setup.exe`（2,547,200 bytes）
+当前版本：**v0.13.83**，`BotGuard-Setup.exe`（3,193,856 bytes）
 
 ```
-SHA256  0b89ec93c3560973fb5efefe17619734a37cc16f139125c54069c9ee9c40fd14
+SHA256  de2789d775e3755d0f113c6cbfd3b091baf81bd4cf238a05dbab2cd9544599da
 ```
+
+**v0.13.82 加固（诚实限制）：** exe 以 asInvoker 运行——只有安装、服务控制、设置档不可写时保存设置、国家锁定套用/移除、解除安装才弹 UAC。授权/试用记录由随机机器密钥 HMAC 保护（ProgramData 内 DPAPI 加密）：手改 `botguard.conf` 冒充 Pro、复制记录到另一台机、改试用日期都不再行；现有合法用户自动迁移。这个**不能**阻止已经在你电脑执行程序/管理员的人（他可以改 exe 或删 ProgramData）——任何本地授权检查都做不到。仪表板/管理页拒绝公开 Host 名（DNS rebinding）和跨站 POST（CSRF），所以仪表板要用 `localhost`/IP，不要用 DDNS 主机名。解除安装会先还原你之前的默认入站防火墙政策，再删 BotGuard 规则；ProgramData 启用/试用状态会保留，重装不能重置试用/名额。
 
 在 Windows，在下载文件所在文件夹打开 PowerShell：
 
@@ -367,7 +508,7 @@ certutil -hashfile .\BotGuard-Setup.exe SHA256
 
 ### VirusTotal
 
-- v0.13.75 的 VirusTotal 报告：**（链接待作者补上——在
+- v0.13.83 的 VirusTotal 报告：**（链接待作者补上——在
   https://www.virustotal.com 上传 `BotGuard-Setup.exe`，再把分析
   URL 贴在这里和 GitHub Release 说明）**
 - 你也可以自己上传下载的那份；SHA256 应该与上面相同，即你看的是
@@ -375,6 +516,34 @@ certutil -hashfile .\BotGuard-Setup.exe SHA256
 - 预期会有部分启发式检测：一个未签名、会安装服务和改防火墙规则的
   程序，本身就会让扫描器觉得可疑。判断报告时看*哪些*引擎标记和
   原因，不要只看数量。
+
+### 如果浏览器或者杀毒标记它（误判）
+
+为什么会这样：Bot Guard **未签名**、每个版本都是**新 hash** 没有信誉
+记录、经**浏览器下载**，而且真的会安装 **Windows 服务**、改**防火墙
+规则**、运行明文 **PowerShell** 命令。这个组合正是启发式扫描器最容易
+标记的，老实软件也一样。v0.13.83 已移除扫描器常标记的旧 PowerShell
+参数（内部命令现在只用 `-NoProfile -NonInteractive -Command`），说明
+文字也已改写，没有隐藏或者混淆任何东西。老实说：**没人可以保证**
+扫描器不会标记一个未签名的新文件。
+
+按顺序这样做：
+
+1. **核对 SHA256**（上面），只在官方 GitHub Release 或者 Gumroad 下载。
+   Hash 不对就删，不要运行。
+2. **浏览器阻挡下载：** Chrome/Edge 下载页选**保留**，之后先核对 hash。
+3. **SmartScreen：** 其他信息 → 仍要运行，只限 hash 对了之后。
+4. **VirusTotal：** 在 https://www.virustotal.com 上传你那份，确认显示
+   的 SHA256 与已发布的相同；看*哪些*引擎标记和原因，不要只看数目——
+   新未签名文件有 generic/heuristic 名称是预期之内，具体恶意软件
+   家族名称就不是。
+5. **告诉卖家**杀毒名称＋检测名称＋hash。开发者会向 Microsoft
+   Defender 提交误判（软件开发者提交：
+   https://www.microsoft.com/en-us/wdsi/filesubmission），并向每个
+   标记厂商的误判表格申诉，附 hash、产品页和 VirusTotal 链接。
+6. **长远：** 代码签名（销售覆盖证书成本就会做）加稳定签名 hash 的
+   下载信誉，才会让警告慢慢消失。在那之前，第 1-4 步就是验证方法
+   ——千万不要为安装而关闭杀毒。
 
 ### 网络行为——完整清单
 
@@ -391,16 +560,28 @@ Bot Guard **无遥测、无分析追踪、无更新检查、无作者服务器**
 
 其他一切都是本机：
 
-- 仪表板监听 3000 端口（被占用就顺延到 3020）。Socket 绑定所有
-  网络接口，但给人看的页面（仪表板、统计、检查、记录、说明、升级）
-  默认**只回应这台电脑（127.0.0.1）**；其他人只会得到无数据的
-  `Forbidden`。用另一台电脑查看是设置里要明确开启的选项，而且
-  额外要求 2FA 登录。永远不要把这个端口转发到互联网。
+- 仪表板监听 3000 端口（被占用就顺延到 3020），默认**真的只绑
+  127.0.0.1**——只限这台电脑，不是只做存取控制，其他电脑连连接都不行。
+  用另一台电脑看是设置里要明示开启的选项：开选项＋设置 2FA＋
+  **重新启动服务**之后才会绑所有介面，对方要过 2FA 登录
+  （没有 2FA 就保持只绑 127.0.0.1）。永远不要把这个端口转发到互联网。
+
 - 捉贼假门端口（默认 23、2323、5900、6379、9200、11211、2375、
-  27017，加假 AI 端口 11434、1234、7860）监听扫描者；已经有真服务
+  27017，加假 AI 端口 11434, 1234, 7860, 8188 (ComfyUI), 5001 (KoboldCpp)）监听扫描者；已经有真服务
   在用的端口会自动跳过。
 - 登录监测读取本机 Windows 安全事件记录（4625／4624、SQL 18456、
   OpenSSH）——不会把记录发送到任何地方。
+
+- 抗 AI 网页守卫（同仪表板端口，只限本机处理）：按爬虫／秘密文件／
+  速率信号、每台机独有的隐藏诱饵链接、标头／UA 矛盾（有上限；
+  只是缺标头永远不封）、秒内行为、强提示注入试探（永远不会单独
+  决定）评分，分允许／挑战／封锁。高信心抓取者可能慢慢收到
+  **有上限**的假迷宫页（默认深度 6、64 页；钳制深度 1–8、页数
+  8–256、每页 <8 KB、终点页结束迷宫；慢送停留 5–120 秒、同时
+  1–64、每 IP 上限 2、签名令牌）。可疑浏览器可能做小型 SHA-256
+  工作量证明（难度 12–20，默认 16；签名挑战 10 分钟、证明 cookie
+  30 分钟、无追踪 cookie）。本机／LAN／白名单／API 豁免。这部分
+  不会向外连线。
 
 ### 安装会改你的电脑什么
 
@@ -414,13 +595,20 @@ Bot Guard **无遥测、无分析追踪、无更新检查、无作者服务器**
 - 注册表：只有
   `HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\BotGuard`
   （让它出现在已安装应用中）。
-- 开启 Windows 防火墙被丢弃连接记录（`pfirewall.log`），用来检测
-  端口扫描。
-- 可能创建的防火墙规则全部以 `BotGuard` 开头，方便你在 Windows
+- 开启 Windows 防火墙被丢弃连接记录
+  （`pfirewall.log`，IPv4 和 IPv6），用来检测端口扫描／诱饵／子网；
+  Bot Guard 启动时会验证／重新开启，记录缺失／空白时安全检查会警告。
+- 可能建立的防火墙规则全部以 `BotGuard` 开头，方便你在 Windows
   Defender 防火墙审核：`BotGuard Ban <IP>`、`BotGuard Blacklist …`、
   `BotGuard Block AnyDesk/TeamViewer …`（只限你勾选那个选项；远程
-  工具默认允许），和 `BotGuard GeoAllow …`（只限你应用国家锁，
-  同时会把默认入站策略设为封锁——移除按钮会恢复）。
+  工具默认允许），和 `BotGuard GeoAllow …`（只限你应用国家锁）。
+  **国家锁警告：**应用会先储存你之前的政策、保留你自己 IP／LAN，
+  然后把默认连入政策设为封锁，涵盖**所有**端口／协议（不只列出
+  的端口；每个所选国家用 APNIC IPv4 **和 IPv6** 范围）。没有现有
+  允许规则的自订／RDP／VPN／游戏端口将无法从互联网连入；**现有
+  允许规则会保留，仍可能让其他国家连到某个端口，包括 IPv6**——
+  请自己检查。动态公用 IP 变了可能锁死远程存取。移除按钮恢复你
+  之前的默认政策（还原失败会保留自己 IP／LAN 救命规则）。
 - 勒索软件哨兵：在安全位置（安装文件夹、`%ProgramData%\BotGuard\canary`、
   公用文档／桌面）创建 `BotGuard-哨兵檔案-do-not-edit.txt` 哨兵文件；
   你的文档／桌面要 Windows Defender 受控文件夹存取关闭、或者
@@ -428,6 +616,16 @@ Bot Guard **无遥测、无分析追踪、无更新检查、无作者服务器**
   （`Get-MpPreference`），不会尝试写入会被 Defender 封锁的位置，
   所以不会出现在 Windows 安全性保护历程。设置会显示哪些哨兵
   已启用。每 30 秒检查一次。只检测和通知，永远不会改你的其他文件。
+  如果是你自己删了哨兵，在设置按**「是我自己删的」**——Bot Guard 会忘记缺失文件并重新放置；如果可能是勒索软件删的，不要按。
+- `botguard.conf` 里的秘密（`admin_token`、`two_factor_secret`、
+  `alert_webhook`）在 Windows 用 **DPAPI 加密**储存
+  （`dpapi1:<base64>`；旧明文载入时会迁移，每次保存再加密）。
+  DPAPI 用**本机范围**——因为设置界面以你身份运行，服务以
+  LocalSystem 运行。诚实限制：**这台电脑上**任何读到
+  `botguard.conf` 的程序／用户都可以解密；它阻止的是抄走的文件／
+  备份／被盗磁盘映像在**另一台**电脑有用。把设置搬去新电脑要
+  在那边重新输入这三个秘密（解不到的值当未设置，永远不当可用
+  秘密）。如果 DPAPI 本身失败，那次保存会以未加密存入并记录警告。
 - `%ProgramData%\BotGuard\` 存小授权记录：试用开始时间、防止时钟
   拨慢的时间戳，和每条码的激活记录（授权码哈希＋机器指纹——永远
   不存授权码本身），让同机卸载／重装不会重置试用或烧掉另一个
@@ -437,7 +635,7 @@ Bot Guard **无遥测、无分析追踪、无更新检查、无作者服务器**
 
 任务栏菜单→卸载，或 Windows 设置→已安装应用→Bot Guard。它会停止
 并删除服务，删除**所有**名称以 `BotGuard` 开头的防火墙规则，移除
-注册表项目、快捷方式和安装文件夹（设置、记录、封锁名单）。
+注册表项目、快捷方式和安装文件夹（设置、记录、封锁名单）。 防火墙清理只删除已验证的确切规则名，前缀限 `BotGuard Ban `、`BotGuard Blacklist `、`BotGuard GeoAllow ` 和 `BotGuard Block `——不会删其他厂商规则，本身也**不会**还原国家锁的默认连入封锁政策（见下）。
 
 老实讲，以下会剩下，你可以手动删除：
 
@@ -446,10 +644,11 @@ Bot Guard **无遥测、无分析追踪、无更新检查、无作者服务器**
   靠重装重置；不想要可以删掉整个文件夹）。
 - 防火墙被丢弃连接记录会保持开启（标准 Windows 设置；想恢复可以
   在 Windows Defender 防火墙关闭）。
-- v0.13.75 已修：卸载现在会删掉两个开机快捷方式名
+- 卸载会删掉两个开机快捷方式名
   （“Bot Guard Monitor.lnk”和旧名“BotGuard.lnk”），
   用户和全部用户位置都清。
-- 如果你应用过国家锁，卸载之前先按移除按钮，让默认入站策略先恢复。
+- 如果你应用过国家锁，卸载**之前**先按移除按钮，让你之前的默认连入
+  策略先恢复；只卸载会删 GeoAllow 规则，但会留下默认连入封锁策略。
 
 ### 在 VM 试用，自己观察
 
@@ -504,11 +703,13 @@ Bot Guard は**現在クローズドソースで、コード署名もまだあ�
 
 ### ダウンロードしたファイルの検証（SHA256）
 
-現在のリリース：**v0.13.75**、`BotGuard-Setup.exe`（2,547,200 bytes）
+現在のリリース：**v0.13.83**、`BotGuard-Setup.exe`（3,193,856 bytes）
 
 ```
-SHA256  0b89ec93c3560973fb5efefe17619734a37cc16f139125c54069c9ee9c40fd14
+SHA256  de2789d775e3755d0f113c6cbfd3b091baf81bd4cf238a05dbab2cd9544599da
 ```
+
+**v0.13.82 強化（正直な限界）：** exe は asInvoker で動作し、UAC はセットアップ、サービス制御、設定ファイル書込不可時の設定保存、国ロック適用/解除、アンインストール時のみ表示されます。ライセンス/試用記録はランダムなマシン秘密鍵の HMAC で保護されます（ProgramData 内で DPAPI 暗号化）。`botguard.conf` を手編集して Pro を主張したり、記録を別PCへコピーしたり、試用日付を変えたりはできません。既存の正規ユーザーは自動移行します。すでにあなたのPCでコード/管理者を実行できる人は止められません（exe 改変や ProgramData 削除が可能）— ローカルライセンス確認では不可能です。ダッシュボード/管理ページは公開 Host 名（DNSリバインディング）とクロスサイト POST（CSRF）を拒否するため、DDNS ホスト名ではなく `localhost`/IP を使ってください。アンインストールは BotGuard 規則を消す前に以前の既定インバウンド方針を復元します。ProgramData の有効化/試用状態は保持され、再インストールで試用/枠はリセットされません。
 
 Windows で、ダウンロードしたフォルダーで PowerShell を開きます：
 
@@ -526,7 +727,7 @@ Release か Gumroad ページからのみ再ダウンロードしてください
 
 ### VirusTotal
 
-- v0.13.75 の VirusTotal レポート：**（リンクは作者が追加予定——
+- v0.13.83 の VirusTotal レポート：**（リンクは作者が追加予定——
   https://www.virustotal.com で `BotGuard-Setup.exe` をアップロードし、
   分析 URL をここと GitHub Release ノートに貼る）**
 - 自分でダウンロードしたコピーをアップロードすることもできます。
@@ -535,6 +736,41 @@ Release か Gumroad ページからのみ再ダウンロードしてください
   サービスを入れファイアウォール規則を編集するプログラムは、設計上
   スキャナーには怪しく見えます。件数だけでなく、*どの*エンジンが
   *なぜ*検知したかで判断してください。
+
+### ブラウザやウイルス対策が警告したら（誤検知）
+
+理由：Bot Guard は**未署名**で、各リリースは評判のない**新しいハッシュ**、
+**ブラウザダウンロード**経由で届き、正当に **Windows サービス**を
+インストールし、**ファイアウォール規則**を変更し、平文の
+**PowerShell** コマンドを実行します。この組み合わせは正直な
+ソフトウェアでもヒューリスティックスキャナーが警告しやすいものです。
+v0.13.83 ではスキャナーがよく警告する旧 PowerShell 引数を削除し
+（内部コマンドは `-NoProfile -NonInteractive -Command` のみ）、
+ヘルプ文も書き換えました。隠したり難読化したりはしていません。
+正直な限界：未署名の新しいファイルをスキャナーが警告しない保証は
+**誰にもできません**。
+
+順番にこうしてください：
+
+1. **SHA256 を確認**（上記）し、公式 GitHub Release か Gumroad
+   からのみダウンロード。ハッシュ不一致なら削除し、実行しない。
+2. **ブラウザがブロック：** Chrome/Edge のダウンロードで**保持**を
+   選び、実行前にハッシュを確認。
+3. **SmartScreen：** 詳細情報 → 実行。ハッシュ一致後のみ。
+4. **VirusTotal：** https://www.virustotal.com に自分のコピーを
+   アップロードし、表示 SHA256 が公開ハッシュと一致するか確認。
+   数だけでなく、*どの*エンジンがなぜ警告するかを見てください。
+   新しい未署名ファイルへの generic/heuristic 名は想定内ですが、
+   具体的なマルウェアファミリー名は想定外です。
+5. **販売者に**ウイルス対策名＋検知名＋ハッシュを伝えてください。
+   開発者は Microsoft Defender に誤検知として提出し（ソフトウェア
+   開発者提出：https://www.microsoft.com/en-us/wdsi/filesubmission）、
+   警告した各ベンダーの誤検知フォームにもハッシュ・製品ページ・
+   VirusTotal リンク付きで申し立てます。
+6. **長期的には：** コード署名（売上が証明書費用をまかなえたら実施）
+   と安定した署名ハッシュのダウンロード評判が警告を減らします。
+   それまでは 1-4 が検証方法です。インストールのためにウイルス
+   対策を無効化しないでください。
 
 ### ネットワーク動作——完全な一覧
 
@@ -553,17 +789,31 @@ PC に残ります。外部接続は次の場合だけです：
 それ以外はすべてローカルです：
 
 - ダッシュボードはポート 3000 で待ち受けます（使用中なら 3020 まで
-  繰り上げ）。ソケットは全インターフェースにバインドしますが、人間向け
-  ページ（ダッシュボード、統計、チェック、ログ、ヘルプ、アップグレード）
-  は既定で**この PC（127.0.0.1）のみに**応答し、それ以外にはデータ
-  なしの `Forbidden` を返します。別の PC から見るのは設定で明示的に
-  有効化するオプションで、さらに 2FA ログインが必要です。このポートを
-  インターネットへ転送しないでください。
+  繰り上げ）。既定では**実際に127.0.0.1のみにバインド**します——
+  このPCのみで、単なるアクセス制御ではなく、他PCは接続すらできません。
+  別の PC から見るのは設定で明示的に有効化するオプションです：
+  有効化＋2FA設定＋**サービス再起動**後にのみ全インターフェースで
+  待ち受け、相手は2FAログイン必須です（2FAなしでは127.0.0.1のまま）。
+  このポートをインターネットへ転送しないでください。
+
 - 偽ドアの罠ポート（既定 23、2323、5900、6379、9200、11211、2375、
-  27017、加えて偽 AI ポート 11434、1234、7860）がスキャナーを
+  27017、加えて偽 AI ポート 11434, 1234, 7860, 8188 (ComfyUI), 5001 (KoboldCpp)）がスキャナーを
   待ち受けます。本物のサービスが使用中のポートは自動でスキップします。
 - ログイン監視はローカルの Windows セキュリティイベントログ
   （4625／4624、SQL 18456、OpenSSH）を読みます。どこへも送りません。
+
+- 対AI Web ガード（ダッシュボードと同じポート、ローカル処理のみ）：
+  クローラー／秘密ファイル／レート信号、インストールごとの隠し
+  おとりリンク、ヘッダー／UA矛盾（上限あり。ヘッダー欠落だけでは
+  禁止しない）、秒未満の行動、強いプロンプト注入探査（単独では
+  決定的にならない）で採点し、許可／チャレンジ／遮断に分けます。
+  高確度スクレイパーには**上限付き**偽迷路ページをゆっくり送る
+  場合があります（既定：深さ6、64ページ。制限：深さ1–8、ページ
+  8–256、1ページ<8 KB、終端ページで迷路終了。低速保持5–120秒、
+  同時1–64、IPごと上限2、署名トークン）。疑わしいブラウザには
+  小さな SHA-256 作業証明（難易度12–20、既定16。署名チャレンジ
+  10分、証明cookie30分、追跡cookieなし）。ローカル／LAN／
+  ホワイトリスト／APIは免除。ここから外部接続はしません。
 
 ### インストールで PC がどう変わるか
 
@@ -577,16 +827,39 @@ PC に残ります。外部接続は次の場合だけです：
   「Bot Guard Monitor」。
 - レジストリ：`HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\BotGuard`
   のみ（インストール済みアプリに表示するため）。
-- ポートスキャン検知のため、Windows ファイアウォールの破棄接続
-  ログ（`pfirewall.log`）を有効化します。
+- ポートスキャン／おとり／サブネット検知のため、Windows
+  ファイアウォールの破棄接続ログ（`pfirewall.log`、IPv4とIPv6）を
+  有効化します。Bot Guard は起動時に確認／再有効化し、ログが
+  ない／空ならセキュリティチェックで警告します。
 - 作成しうるファイアウォール規則はすべて `BotGuard` で始まり、
   Windows Defender ファイアウォールで監査できます：
   `BotGuard Ban <IP>`、`BotGuard Blacklist …`、
   `BotGuard Block AnyDesk/TeamViewer …`（そのオプションにチェック
   した場合のみ。リモートツールは既定で許可）、
-  `BotGuard GeoAllow …`（国ロックを適用した場合のみ。既定の受信
-  ポリシーもブロックに設定され、削除ボタンで戻ります）。
-- ランサムウェア番兵：安全な場所（インストールフォルダー、`%ProgramData%\BotGuard\canary`、パブリック ドキュメント／デスクトップ）に `BotGuard-哨兵檔案-do-not-edit.txt` 番兵ファイルを作成します。ドキュメント／デスクトップは、Windows Defender のコントロールされたフォルダーアクセスがオフ、または BotGuard.exe が許可アプリの場合のみ使います。先に Defender へ問い合わせ（`Get-MpPreference`）、ブロックされる書き込みは試みないため、Windows セキュリティの保護履歴には出ません。設定に有効な番兵が表示されます。30 秒ごとに確認。検知と通知のみで、他のファイルは決して変更しません。
+  `BotGuard GeoAllow …`（国ロックを適用した場合のみ）。
+  **国ロック警告：**適用すると、以前のポリシーを保存し自分の
+  IP／LANを保持したうえで、既定の受信ポリシーを**全**ポート・
+  全プロトコルでブロックにします（対象ポートだけでは
+  ありません。各選択国に APNIC IPv4 **と IPv6** 範囲を使用）。
+  既存許可規則がないカスタム／RDP／VPN／ゲーム用ポートは
+  インターネットから使えなくなります。**既存許可規則は残り、
+  他国がポートに届く場合があります（IPv6含む）**——自分で確認
+  してください。動的公開IPが変わるとリモートアクセスから
+  締め出される場合があります。削除で以前の既定ポリシーに
+  戻ります（復元失敗時は自分のIP／LANの命綱を残します）。
+- ランサムウェア番兵：安全な場所（インストールフォルダー、`%ProgramData%\BotGuard\canary`、パブリック ドキュメント／デスクトップ）に `BotGuard-哨兵檔案-do-not-edit.txt` 番兵ファイルを作成します。ドキュメント／デスクトップは、Windows Defender のコントロールされたフォルダーアクセスがオフ、または BotGuard.exe が許可アプリの場合のみ使います。先に Defender へ問い合わせ（`Get-MpPreference`）、ブロックされる書き込みは試みないため、Windows セキュリティの保護履歴には出ません。設定に有効な番兵が表示されます。30 秒ごとに確認。検知と通知のみで、他のファイルは決して変更しません。 自分で番兵を削除した場合は、設定で**「自分で削除した」**を押してください。不足分を忘れて新しく置きます。ランサムウェアの可能性がある場合は押さないでください。
+- `botguard.conf` の秘密（`admin_token`、`two_factor_secret`、
+  `alert_webhook`）は Windows で **DPAPI 暗号化**して保存します
+  （`dpapi1:<base64>`。旧平文は読み込み時に移行し、保存のたびに
+  再暗号化）。DPAPI は**ローカルマシン範囲**です——設定GUIは
+  あなたとして、サービスは LocalSystem として動くため必要です。
+  正直な制限：**このPC上**で `botguard.conf` を読めるプロセス／
+  ユーザーは復号もできます。防ぐのは、コピーしたファイル／
+  バックアップ／盗まれたディスクイメージが**別の**PCで使える
+  ことです。設定を新しいPCへ移す場合はこの3つの秘密を再入力
+  してください（復号できない値は未設定として扱い、使用可能な
+  秘密には決してしません）。DPAPI自体が失敗した場合、その保存は
+  未暗号化で保存され警告がログに残ります。
 - `%ProgramData%\BotGuard\` には小さなライセンス記録があります：
   トライアル開始、時計巻き戻し防止タイムスタンプ、キーごとの
   有効化記録（キーのハッシュ＋マシン指紋——キー自体は決して保存
@@ -599,7 +872,7 @@ PC に残ります。外部接続は次の場合だけです：
 インストール済みアプリ→Bot Guard。サービスを停止・削除し、
 名前が `BotGuard` で始まるファイアウォール規則を**すべて**削除し、
 レジストリ項目、ショートカット、インストールフォルダー
-（設定、ログ、ブロックリスト）を削除します。
+（設定、ログ、ブロックリスト）を削除します。 ファイアウォール清掃は、接頭辞 `BotGuard Ban `、`BotGuard Blacklist `、`BotGuard GeoAllow `、`BotGuard Block ` の検証済み正確な規則名だけを削除します。他社の規則は削除せず、それ自体では国ロックの既定受信ブロックポリシーを**戻しません**（下記）。
 
 正直に言うと、以下は残ります。手動で削除できます：
 
@@ -610,9 +883,10 @@ PC に残ります。外部接続は次の場合だけです：
 - ファイアウォール破棄接続ログは有効なままです（標準の Windows
   設定。戻したい場合は Windows Defender ファイアウォールで
   オフにしてください）。
-- v0.13.75 で修正：アンインストールはスタートアップショートカットの両方の名前（「Bot Guard Monitor.lnk」と旧名「BotGuard.lnk」）を、ユーザー用と全ユーザー用の両方から削除します。
-- 国ロックを適用した場合は、アンインストール前に削除ボタンを押し、
-  既定の受信ポリシーを先に戻してください。
+- アンインストールはスタートアップショートカットの両方の名前（「Bot Guard Monitor.lnk」と旧名「BotGuard.lnk」）を、ユーザー用と全ユーザー用の両方から削除します。
+- 国ロックを適用した場合は、アンインストール**前に**削除ボタンを
+  押し、以前の既定受信ポリシーを先に戻してください。アンインストール
+  だけでは GeoAllow 規則は消えますが、既定受信ブロックポリシーが残ります。
 
 ### VM で試して自分で観察する
 
@@ -674,11 +948,13 @@ Bot Guard는 **현재 비공개 소스이며 아직 코드 서명이 없습니�
 
 ### 다운로드한 파일 검증 (SHA256)
 
-현재 릴리스: **v0.13.75**, `BotGuard-Setup.exe` (2,547,200 bytes)
+현재 릴리스: **v0.13.83**, `BotGuard-Setup.exe` (3,193,856 bytes)
 
 ```
-SHA256  0b89ec93c3560973fb5efefe17619734a37cc16f139125c54069c9ee9c40fd14
+SHA256  de2789d775e3755d0f113c6cbfd3b091baf81bd4cf238a05dbab2cd9544599da
 ```
+
+**v0.13.82 강화(솔직한 한계):** exe는 asInvoker로 실행되며 UAC는 설치, 서비스 제어, 설정 파일을 쓸 수 없을 때 설정 저장, 국가 잠금 적용/제거, 제거 시에만 나타납니다. 라이선스/체험 기록은 무작위 머신 비밀키 HMAC로 보호됩니다(ProgramData에서 DPAPI 암호화). `botguard.conf`를 손으로 고쳐 Pro를 주장하거나 기록을 다른 PC로 복사하거나 체험 날짜를 바꾸는 것은 더 이상 안 됩니다. 기존 정상 사용자는 자동 이전됩니다. 이미 내 PC에서 코드/관리자 권한을 실행할 수 있는 사람은 막을 수 없습니다(exe 패치나 ProgramData 삭제 가능) — 어떤 로컬 라이선스 검사도 불가능합니다. 대시보드/관리 페이지는 공개 Host 이름(DNS 리바인딩)과 교차 사이트 POST(CSRF)를 거부하므로 DDNS 호스트명이 아닌 `localhost`/IP를 쓰세요. 제거 시 BotGuard 규칙을 지우기 전에 이전 기본 인바운드 정책을 복원합니다. ProgramData 활성화/체험 상태는 유지되어 재설치로 체험/자리를 초기화할 수 없습니다.
 
 Windows에서 다운로드한 폴더에서 PowerShell을 여세요:
 
@@ -696,7 +972,7 @@ Gumroad 페이지에서만 다시 다운로드하세요.
 
 ### VirusTotal
 
-- v0.13.75 VirusTotal 보고서: **(링크는 작성자가 추가 예정 —
+- v0.13.83 VirusTotal 보고서: **(링크는 작성자가 추가 예정 —
   https://www.virustotal.com 에서 `BotGuard-Setup.exe`를 업로드한 뒤
   분석 URL을 여기와 GitHub Release 노트에 붙여넣기)**
 - 직접 다운로드한 사본을 업로드할 수도 있습니다. SHA256이 위와
@@ -705,6 +981,38 @@ Gumroad 페이지에서만 다시 다운로드하세요.
   방화벽 규칙을 편집하는 프로그램은 설계상 스캐너에게 의심스럽게
   보입니다. 개수만이 아니라 *어떤* 엔진이 *왜* 탐지했는지로
   판단하세요.
+
+### 브라우저나 백신이 경고하면 (오탐)
+
+이유: Bot Guard는 **미서명**이고, 각 릴리스는 평판 없는 **새 해시**이며,
+**브라우저 다운로드**로 도착하고, 정당하게 **Windows 서비스**를 설치하고
+**방화벽 규칙**을 바꾸고 평문 **PowerShell** 명령을 실행합니다. 이 조합은
+정직한 소프트웨어라도 휴리스틱 스캐너가 경고하기 쉽습니다. v0.13.83은
+스캐너가 자주 경고하는 구 PowerShell 인자를 제거했고(내부 명령은 이제
+`-NoProfile -NonInteractive -Command`만 사용), 도움말 문구도 다시
+썼습니다. 숨기거나 난독화한 것은 없습니다. 솔직한 한계: 미서명 새
+파일을 스캐너가 경고하지 않는다고 **누구도 보장할 수 없습니다**.
+
+순서대로 하세요:
+
+1. **SHA256 확인**(위), 공식 GitHub Release나 Gumroad에서만 다운로드.
+   해시가 다르면 삭제하고 실행하지 마세요.
+2. **브라우저 차단:** Chrome/Edge 다운로드에서 **유지**를 선택하고
+   실행 전에 해시를 확인하세요.
+3. **SmartScreen:** 추가 정보 → 실행. 해시 일치 후에만.
+4. **VirusTotal:** https://www.virustotal.com 에 자기 복사본을 올리고
+   표시된 SHA256이 공개 해시와 같은지 확인하세요. 개수만이 아니라
+   *어떤* 엔진이 왜 경고하는지 보세요. 새 미서명 파일의
+   generic/heuristic 이름은 예상 범위지만, 구체적인 악성코드 패밀리
+   이름은 아닙니다.
+5. **판매자에게** 백신 이름+탐지 이름+해시를 알려주세요. 개발자는
+   Microsoft Defender에 오탐으로 제출하고(소프트웨어 개발자 제출:
+   https://www.microsoft.com/en-us/wdsi/filesubmission), 경고한 각
+   벤더의 오탐 양식에도 해시·제품 페이지·VirusTotal 링크와 함께
+   이의를 제기합니다.
+6. **장기적으로:** 코드 서명(매출이 인증서 비용을 감당하면 실시)과
+   안정적인 서명 해시의 다운로드 평판이 경고를 줄입니다. 그때까지는
+   1-4단계가 검증 방법입니다. 설치를 위해 백신을 끄지 마세요.
 
 ### 네트워크 동작 — 완전한 목록
 
@@ -723,17 +1031,30 @@ Bot Guard에는 **텔레메트리도, 분석 추적도, 업데이트 확인도, 
 그 외는 모두 로컬입니다:
 
 - 대시보드는 포트 3000에서 수신 대기합니다(사용 중이면 3020까지
-  이동). 소켓은 모든 인터페이스에 바인딩하지만, 사람용 페이지
-  (대시보드, 통계, 점검, 로그, 도움말, 업그레이드)는 기본적으로
-  **이 PC(127.0.0.1)에만** 응답하고, 그 외에는 데이터 없는
-  `Forbidden`을 반환합니다. 다른 PC에서 보려면 설정에서 명시적으로
-  켜는 옵션이 필요하고, 추가로 2FA 로그인이 필요합니다. 이 포트를
-  인터넷으로 포트 포워딩하지 마세요.
+  이동). 기본적으로 **실제로 127.0.0.1만 바인딩**합니다 — 이 PC만이며
+  단순 접근 제어가 아니라 다른 PC는 연결조차 할 수 없습니다.
+  다른 PC에서 보기는 설정에서 명시적으로 켜는 옵션입니다:
+  켜기+2FA 설정+**서비스 재시작** 후에만 모든 인터페이스에서 수신하고
+  상대는 2FA 로그인 필수입니다(2FA 없으면 127.0.0.1 유지).
+  이 포트를 인터넷으로 포워딩하지 마세요.
+
 - 가짜 문 함정 포트(기본 23, 2323, 5900, 6379, 9200, 11211, 2375,
-  27017, 여기에 가짜 AI 포트 11434, 1234, 7860)가 스캐너를
+  27017, 여기에 가짜 AI 포트 11434, 1234, 7860, 8188 (ComfyUI), 5001 (KoboldCpp))가 스캐너를
   기다립니다. 실제 서비스가 사용 중인 포트는 자동으로 건너뜁니다.
 - 로그인 모니터링은 로컬 Windows 보안 이벤트 로그(4625/4624,
   SQL 18456, OpenSSH)를 읽습니다. 어디로도 보내지 않습니다.
+
+- 안티AI 웹 가드(대시보드와 같은 포트, 로컬 처리만): 크롤러/비밀
+  파일/속도 신호, 설치별 숨은 미끼 링크, 헤더/UA 모순(상한 있음.
+  헤더 누락만으로는 차단 안 함), 초 미만 행동, 강한 프롬프트 주입
+  탐색(단독으로 결정적이지 않음)으로 채점해 허용/챌린지/차단으로
+  나눕니다. 고확신 스크래퍼에게는 **상한 있는** 가짜 미로 페이지를
+  천천히 보낼 수 있습니다(기본 깊이 6, 64페이지. 제한 깊이 1–8,
+  페이지 8–256, 페이지 <8 KB, 종료 페이지에서 미로 끝. 저속 유지
+  5–120초, 동시 1–64, IP당 상한 2, 서명 토큰). 의심 브라우저에게는
+  작은 SHA-256 작업 증명(난이도 12–20, 기본 16. 서명 챌린지 10분,
+  증명 쿠키 30분, 추적 쿠키 없음). 로컬/LAN/허용 목록/API 면제.
+  여기서 외부로 연결하지 않습니다.
 
 ### 설치 시 PC가 어떻게 바뀌는가
 
@@ -747,15 +1068,37 @@ Bot Guard에는 **텔레메트리도, 분석 추적도, 업데이트 확인도, 
 - 레지스트리:
   `HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\BotGuard`
   만 (설치된 앱에 표시하기 위해).
-- 포트 스캔 탐지를 위해 Windows 방화벽 삭제된 연결 로그
-  (`pfirewall.log`)를 활성화합니다.
-- 만들 수 있는 방화벽 규칙은 모두 `BotGuard`로 시작하여 Windows
+- 포트 스캔/미끼/서브넷 탐지를 위해 Windows 방화벽 드롭 연결
+  로그(`pfirewall.log`, IPv4와 IPv6)를 활성화합니다. Bot Guard는
+  시작 시 확인/재활성화하고, 로그가 없거나 비면 보안 점검에서
+  경고합니다.
+- 만들 수 있는 방화벽 규칙은 모두 `BotGuard`로 시작해 Windows
   Defender 방화벽에서 감사할 수 있습니다: `BotGuard Ban <IP>`,
   `BotGuard Blacklist …`, `BotGuard Block AnyDesk/TeamViewer …`
-  (해당 옵션을 체크한 경우에만. 원격 도구는 기본 허용),
-  `BotGuard GeoAllow …`(국가 잠금을 적용한 경우에만. 기본 인바운드
-  정책도 차단으로 설정되며 제거 버튼으로 복원됩니다).
-- 랜섬웨어 감시: 안전한 위치(설치 폴더, `%ProgramData%\BotGuard\canary`, 공용 문서/바탕화면)에 `BotGuard-哨兵檔案-do-not-edit.txt` 감시 파일을 만듭니다. 문서/바탕화면은 Windows Defender 제어된 폴더 액세스가 꺼져 있거나 BotGuard.exe가 허용된 앱일 때만 사용합니다. 먼저 Defender에 묻고(`Get-MpPreference`) 차단될 쓰기는 시도하지 않으므로 Windows 보안 보호 기록에 나타나지 않습니다. 설정에 활성 감시 파일이 표시됩니다. 30초마다 확인. 탐지와 알림만 하며 다른 파일은 절대 수정하지 않습니다.
+  (그 옵션을 체크한 경우만. 원격 도구는 기본 허용),
+  `BotGuard GeoAllow …`(국가 잠금을 적용한 경우만).
+  **국가 잠금 경고:** 적용하면 이전 정책을 저장하고 내 IP/LAN을
+  유지한 뒤, 기본 인바운드 정책을 **모든** 포트/프로토콜 차단으로
+  설정합니다(나열된 포트만이 아님. 선택한 각 국가에 APNIC IPv4
+  **와 IPv6** 범위 사용). 기존 허용 규칙이 없는 사용자 지정/RDP/
+  VPN/게임 포트는 인터넷에서 쓸 수 없게 됩니다. **기존 허용
+  규칙은 남아 다른 국가가 포트에 닿을 수 있습니다(IPv6 포함)** —
+  직접 확인하세요. 동적 공인 IP가 바뀌면 원격 접근에서 잠길 수
+  있습니다. 제거하면 이전 기본 정책으로 복원됩니다(복원 실패 시
+  내 IP/LAN 생명줄 유지).
+- 랜섬웨어 감시: 안전한 위치(설치 폴더, `%ProgramData%\BotGuard\canary`, 공용 문서/바탕화면)에 `BotGuard-哨兵檔案-do-not-edit.txt` 감시 파일을 만듭니다. 문서/바탕화면은 Windows Defender 제어된 폴더 액세스가 꺼져 있거나 BotGuard.exe가 허용된 앱일 때만 사용합니다. 먼저 Defender에 묻고(`Get-MpPreference`) 차단될 쓰기는 시도하지 않으므로 Windows 보안 보호 기록에 나타나지 않습니다. 설정에 활성 감시 파일이 표시됩니다. 30초마다 확인. 탐지와 알림만 하며 다른 파일은 절대 수정하지 않습니다. 본인이 감시 파일을 지웠다면 설정에서 **"제가 직접 지웠어요"**를 누르세요. 누락을 잊고 새로 배치합니다. 랜섬웨어가 지웠을 수 있으면 누르지 마세요.
+- `botguard.conf`의 비밀(`admin_token`, `two_factor_secret`,
+  `alert_webhook`)은 Windows에서 **DPAPI 암호화**해 저장합니다
+  (`dpapi1:<base64>`. 옛 평문은 로드 시 마이그레이션하고 저장할
+  때마다 다시 암호화). DPAPI는 **로컬 머신 범위**입니다 — 설정
+  GUI는 사용자로, 서비스는 LocalSystem으로 실행되기 때문입니다.
+  솔직한 제한: **이 PC에서** `botguard.conf`를 읽을 수 있는
+  프로세스/사용자는 복호화도 할 수 있습니다. 막는 것은 복사한
+  파일/백업/도난당한 디스크 이미지가 **다른** PC에서 쓰이는
+  것입니다. 설정을 새 PC로 옮기면 이 세 비밀을 다시 입력해야
+  합니다(복호화할 수 없는 값은 미설정으로 취급하며 사용 가능한
+  비밀로 절대 쓰지 않음). DPAPI 자체가 실패하면 그 저장은
+  암호화 없이 저장되고 경고가 로그에 남습니다.
 - `%ProgramData%\BotGuard\`에는 작은 라이선스 기록이 있습니다:
   체험 시작, 시계 되돌리기 방지 타임스탬프, 키별 활성화 기록
   (키 해시 + 기기 지문 — 키 자체는 절대 저장하지 않음). 같은 PC에서
@@ -767,7 +1110,7 @@ Bot Guard에는 **텔레메트리도, 분석 추적도, 업데이트 확인도, 
 트레이 메뉴 → 제거, 또는 Windows 설정 → 설치된 앱 → Bot Guard.
 서비스를 중지하고 삭제하며, 이름이 `BotGuard`로 시작하는 방화벽
 규칙을 **모두** 삭제하고, 레지스트리 항목, 바로 가기, 설치 폴더
-(설정, 로그, 차단 목록)를 삭제합니다.
+(설정, 로그, 차단 목록)를 삭제합니다. 방화벽 정리는 접두사 `BotGuard Ban `, `BotGuard Blacklist `, `BotGuard GeoAllow `, `BotGuard Block `의 검증된 정확한 규칙 이름만 삭제합니다. 다른 업체 규칙은 삭제하지 않으며, 그 자체로는 국가 잠금의 기본 인바운드 차단 정책을 **복원하지 않습니다**(아래 참조).
 
 솔직히 말하면 다음은 남습니다. 수동으로 삭제할 수 있습니다:
 
@@ -777,9 +1120,10 @@ Bot Guard에는 **텔레메트리도, 분석 추적도, 업데이트 확인도, 
   삭제하세요).
 - 방화벽 삭제된 연결 로그는 활성화된 상태로 남습니다(표준 Windows
   설정. 되돌리려면 Windows Defender 방화벽에서 끄세요).
-- v0.13.75에서 수정: 제거 시 시작 프로그램 바로 가기의 두 이름("Bot Guard Monitor.lnk"와 옛 이름 "BotGuard.lnk")을 사용자용과 전체 사용자용 모두에서 삭제합니다.
-- 국가 잠금을 적용했다면 제거 전에 제거 버튼을 눌러 기본 인바운드
-  정책을 먼저 복원하세요.
+- 제거 시 시작 프로그램 바로 가기의 두 이름("Bot Guard Monitor.lnk"와 옛 이름 "BotGuard.lnk")을 사용자용과 전체 사용자용 모두에서 삭제합니다.
+- 국가 잠금을 적용했다면 제거 **전에** 제거 버튼을 눌러 이전 기본
+  인바운드 정책을 먼저 복원하세요. 제거만 하면 GeoAllow 규칙은
+  사라지지만 기본 인바운드 차단 정책이 남습니다.
 
 ### VM에서 체험하고 직접 관찰하기
 
