@@ -4,7 +4,7 @@
 
 One README, five languages — click a language above to jump to that section. / 一份 README，五種語言 — 撳上面語言即刻跳去嗰段。
 
-**[⬇️ Download v0.13.73 trial](https://github.com/kelvinct/BotGuard/releases/latest) · [🛒 Buy Pro US$19 / 30 / 59](https://popsoft.gumroad.com/l/pylir) · [🔒 Trust & verification](SECURITY.md)**
+**[⬇️ Download v0.13.75 trial](https://github.com/kelvinct/BotGuard/releases/latest) · [🛒 Buy Pro US$19 / 30 / 59](https://popsoft.gumroad.com/l/pylir) · [🔒 Trust & verification](SECURITY.md)**
 
 ---
 
@@ -14,7 +14,7 @@ One README, five languages — click a language above to jump to that section. /
 
 Windows 11 / Windows Server 2012 / 2012 R2 · 30-day free trial · single Setup exe, no runtime to install · English / 繁體中文 / 简体中文 / 日本語 / 한국어
 
-Current version: **v0.13.73**
+Current version: **v0.13.75**
 
 > ⚠️ Unsigned exe, so Windows SmartScreen will warn on first run
 > (More info → Run anyway).
@@ -54,7 +54,7 @@ offline for up to 45 days, with a weekly recheck when online.
 | AI crawlers & scrapers on your website/API | Built-in Axum web guard scores every request (GPTBot, ClaudeBot, secret-file probing, rate limits) |
 | Port scanning | Fake-door trap ports (23, 5900, 6379…): anyone who knocks is banned instantly; /24 subnet ban for distributed scans |
 | Hacker AI scanning for local AI services | **Fake AI trap**: fake Ollama / LM Studio / Gradio ports (11434 / 1234 / 7860) catch scanner AI — one knock and the IP is banned. Use fake AI to catch real hacker AI |
-| Ransomware encrypting files | **Ransomware alarm (sentinel files)** in Documents/Desktop/install folder, checked every 30s. If one is changed or deleted, your phone is alerted at once. Detect + alert only — your files are never touched or locked |
+| Ransomware encrypting files | **Ransomware alarm (sentinel files)** in safe places (ProgramData, Public Documents/Desktop, install folder; your Documents/Desktop only if Defender Controlled Folder Access allows BotGuard.exe — Settings shows which are active), checked every 30s. If one is changed or deleted, your phone is alerted at once. Detect + alert only — your files are never touched or locked |
 | "Is my PC safe?" | **60-second security score 0–100**: green 90+, amber 70–89, red under 70. Every deduction in plain words with a one-line fix. Quick check, not a full audit |
 | "Is my PC already compromised?" | Security-check page: open ports, suspicious processes, admins, startup items, SQL xp_cmdshell, plus a THOR Lite-style system-file integrity scan that finishes in **seconds** (full THOR: 30 min–2 hr) |
 | Attacks while you are away | Phone alerts (Discord / Telegram / Slack webhook) plus a **weekly security report** every 7 days: failed logins blocked, IPs banned, port scans, one-line verdict. "Send report now" button in Settings to preview |
@@ -99,7 +99,7 @@ offline for up to 45 days, with a weekly recheck when online.
 
 Bot Guard is closed-source and not code-signed yet, and it needs
 administrator rights — so verify it instead of trusting the author:
-SHA256 of v0.13.73 `BotGuard-Setup.exe` is `0cb3425fbc47366f39c4852c18754ebec57280aed485d507a553a2e6b12d291c`
+SHA256 of v0.13.75 `BotGuard-Setup.exe` is `0b89ec93c3560973fb5efefe17619734a37cc16f139125c54069c9ee9c40fd14`
 (check with `certutil -hashfile .\BotGuard-Setup.exe SHA256`).
 No telemetry: the only outbound calls are Gumroad licence verification,
 public-IP lookup at setup, the APNIC list if you apply the country lock,
@@ -131,7 +131,7 @@ Monitor / Wireshark: see [SECURITY.md](SECURITY.md#en).
 
 Windows 11 / Windows Server 2012 / 2012 R2 · 30 日免費試用 · 單一 Setup exe，唔使裝 runtime · English / 繁體中文 / 简体中文 / 日本語 / 한국어
 
-目前版本：**v0.13.73**
+目前版本：**v0.13.75**
 
 > ⚠️ exe 未簽名，Windows SmartScreen 首次運行會警告
 > （其他資訊 → 仍要執行）。
@@ -164,7 +164,7 @@ Windows 11 / Windows Server 2012 / 2012 R2 · 30 日免費試用 · 單一 Setup
 | 網站/API 嘅 AI 爬蟲同抓取 | 內置 Axum 網頁守衛為每個請求評分（GPTBot、ClaudeBot、探測秘密檔案、速率限制） |
 | 端口掃描 | 捉賊假門（23、5900、6379…）：邊個敲門即刻封；分散掃描用 /24 子網封鎖 |
 | 黑客 AI 掃描本地 AI 服務 | **假 AI 陷阱**：假 Ollama / LM Studio / Gradio 端口（11434 / 1234 / 7860）捉掃描 AI，敲一次就封 IP。用假 AI 捉真黑客 AI |
-| 勒索軟件加密檔案 | **勒索軟件警報（哨兵檔案）**喺文件／桌面／安裝資料夾，每 30 秒檢查。俾人改或者刪，手機即刻收到警報。只偵測＋警報，永遠唔會掂或者鎖你檔案 |
+| 勒索軟件加密檔案 | **勒索軟件警報（哨兵檔案）**喺安全位置（ProgramData、公用文件／桌面、安裝資料夾；你嘅文件／桌面要 Defender 受控資料夾存取允許 BotGuard.exe 先用，設定會顯示邊啲啟用緊），每 30 秒檢查。俾人改或者刪，手機即刻收到警報。只偵測＋警報，永遠唔會掂或者鎖你檔案 |
 | 「我部機安唔安全？」 | **60 秒安全評分 0–100**：90+ 綠、70–89 琥珀、70 以下紅。每項扣分用人話講明加一句修法。快速檢查，唔係全面審計 |
 | 「我部機係咪已經中招？」 | 安全檢查頁：開放端口、可疑程序、管理員、啟動項目、SQL xp_cmdshell，加 THOR Lite 式系統檔案完整性掃描，**幾秒完成**（完整 THOR 要 30 分鐘–2 小時） |
 | 你唔喺度時受攻擊 | 手機通知（Discord / Telegram / Slack webhook）加**每週安全報告**：封鎖登入失敗、封咗 IP、端口掃描、一句結論。設定有「即刻寄報告」掣預覽 |
@@ -202,7 +202,7 @@ Windows 11 / Windows Server 2012 / 2012 R2 · 30 日免費試用 · 單一 Setup
 ### 🔒 信任與驗證
 
 Bot Guard 係閉源、未簽名，又要管理員權限，所以唔好齋信作者，自己驗：
-v0.13.73 `BotGuard-Setup.exe` 嘅 SHA256 係 `0cb3425fbc47366f39c4852c18754ebec57280aed485d507a553a2e6b12d291c`
+v0.13.75 `BotGuard-Setup.exe` 嘅 SHA256 係 `0b89ec93c3560973fb5efefe17619734a37cc16f139125c54069c9ee9c40fd14`
 （PowerShell 行 `certutil -hashfile .\BotGuard-Setup.exe SHA256` 對）。
 冇遙測：唯一外連係 Gumroad 授權驗證、安裝時公用 IP 查詢、套用國家鎖時嘅
 APNIC 清單，同你自己設定嘅 webhook。完整網絡清單、安裝改咗乜、卸載刪乜、
@@ -227,7 +227,7 @@ VM 試用步驟（Process Monitor／Wireshark）見 [SECURITY.md](SECURITY.md#zh
 
 Windows 11 / Windows Server 2012 / 2012 R2 · 30 天免费试用 · 单一 Setup exe，无需安装 runtime · English / 繁體中文 / 简体中文 / 日本語 / 한국어
 
-当前版本：**v0.13.73**
+当前版本：**v0.13.75**
 
 > ⚠️ exe 未签名，Windows SmartScreen 首次运行会警告
 > （其他信息 → 仍要运行）。
@@ -260,7 +260,7 @@ Windows 11 / Windows Server 2012 / 2012 R2 · 30 天免费试用 · 单一 Setup
 | 网站/API 的 AI 爬虫和抓取 | 内置 Axum 网页守卫为每个请求评分（GPTBot、ClaudeBot、探测秘密文件、速率限制） |
 | 端口扫描 | 捉贼假门（23、5900、6379…）：谁敲门立即封；分散扫描用 /24 子网封锁 |
 | 黑客 AI 扫描本地 AI 服务 | **假 AI 陷阱**：假 Ollama / LM Studio / Gradio 端口（11434 / 1234 / 7860）捉扫描 AI，敲一次就封 IP。用假 AI 捉真黑客 AI |
-| 勒索软件加密文件 | **勒索软件警报（哨兵文件）**在文档／桌面／安装文件夹，每 30 秒检查。被改或删，手机立即收到警报。只检测＋警报，永不碰或锁你的文件 |
+| 勒索软件加密文件 | **勒索软件警报（哨兵文件）**在安全位置（ProgramData、公用文档／桌面、安装文件夹；你的文档／桌面要 Defender 受控文件夹存取允许 BotGuard.exe 才用，设置会显示哪些已启用），每 30 秒检查。被改或删，手机立即收到警报。只检测＋警报，永不碰或锁你的文件 |
 | “我电脑安全吗？” | **60 秒安全评分 0–100**：90+ 绿、70–89 琥珀、70 以下红。每项扣分用人话说明加一句修法。快速检查，不是全面审计 |
 | “我电脑已经中招了吗？” | 安全检查页：开放端口、可疑进程、管理员、启动项、SQL xp_cmdshell，加 THOR Lite 式系统文件完整性扫描，**几秒完成**（完整 THOR 要 30 分钟–2 小时） |
 | 你不在时受攻击 | 手机通知（Discord / Telegram / Slack webhook）加**每周安全报告**：封锁登录失败、封了的 IP、端口扫描、一句结论。设置有“立即寄报告”按钮预览 |
@@ -298,7 +298,7 @@ Windows 11 / Windows Server 2012 / 2012 R2 · 30 天免费试用 · 单一 Setup
 ### 🔒 信任与验证
 
 Bot Guard 是闭源、未签名，又需要管理员权限，所以不要只信作者，自己验：
-v0.13.73 `BotGuard-Setup.exe` 的 SHA256 是 `0cb3425fbc47366f39c4852c18754ebec57280aed485d507a553a2e6b12d291c`
+v0.13.75 `BotGuard-Setup.exe` 的 SHA256 是 `0b89ec93c3560973fb5efefe17619734a37cc16f139125c54069c9ee9c40fd14`
 （PowerShell 运行 `certutil -hashfile .\BotGuard-Setup.exe SHA256` 对照）。
 无遥测：唯一外连是 Gumroad 授权验证、安装时公用 IP 查询、应用国家锁时的
 APNIC 清单，和你自己设置的 webhook。完整网络清单、安装改了什么、卸载删什么、
@@ -323,7 +323,7 @@ VM 试用步骤（Process Monitor／Wireshark）见 [SECURITY.md](SECURITY.md#zh
 
 Windows 11 / Windows Server 2012 / 2012 R2 · 30日無料トライアル · Setup exe 1つ、ランタイム不要 · English / 繁體中文 / 简体中文 / 日本語 / 한국어
 
-現在のバージョン：**v0.13.73**
+現在のバージョン：**v0.13.75**
 
 > ⚠️ 未署名 exe のため、初回は Windows SmartScreen が警告します
 > （詳細情報 → 実行）。
@@ -359,7 +359,7 @@ Gumroad で購入 → メールでライセンスキー受信 → Bot Guard 設�
 | Webサイト/API の AI クローラー・スクレイピング | 内蔵 Axum Web ガードが全リクエストを採点（GPTBot、ClaudeBot、秘密ファイル探索、レート制限） |
 | ポートスキャン | 偽ドアの罠ポート（23、5900、6379…）：ノックした者は即ブロック。分散スキャンには /24 サブネットブロック |
 | ローカル AI サービスを狙うハッカー AI | **偽 AI トラップ**：偽 Ollama / LM Studio / Gradio ポート（11434 / 1234 / 7860）でスキャナー AI を捕捉、1回で IP ブロック。偽 AI で本物のハッカー AI を捕る |
-| ランサムウェアの暗号化 | **ランサムウェア警報（番兵ファイル）**をドキュメント／デスクトップ／インストールフォルダに配置、30秒ごとに確認。変更・削除でスマホへ即通知。検知＋通知のみ、ファイルには触れません |
+| ランサムウェアの暗号化 | **ランサムウェア警報（番兵ファイル）**を安全な場所（ProgramData、パブリック ドキュメント／デスクトップ、インストールフォルダー。ドキュメント／デスクトップは Defender のコントロールされたフォルダーアクセスが BotGuard.exe を許可した場合のみ、設定に有効な番兵を表示）に配置、30秒ごとに確認。変更・削除でスマホへ即通知。検知＋通知のみ、ファイルには触れません |
 | 「この PC は安全？」 | **60秒セキュリティスコア 0–100**：90+ 緑、70–89 琥珀、70未満 赤。減点理由と直し方を平易な言葉で表示。クイックチェックであり完全監査ではありません |
 | 「もう侵害されている？」 | セキュリティチェックページ：開いたポート、怪しいプロセス、管理者、スタートアップ、SQL xp_cmdshell、THOR Lite 式システムファイル整合性スキャンが**数秒**で完了（完全 THOR は30分–2時間） |
 | 不在時の攻撃 | スマホ通知（Discord / Telegram / Slack webhook）と**週間セキュリティレポート**：ブロックしたログイン失敗、ブロック IP、ポートスキャン、一言の判定。設定の「今すぐレポート送信」でプレビュー |
@@ -399,8 +399,8 @@ Gumroad で購入 → メールでライセンスキー受信 → Bot Guard 設�
 ### 🔒 信頼と検証
 
 Bot Guard はクローズドソースで未署名、管理者権限も必要です。作者を信じる
-のではなく、自分で検証してください：v0.13.73 `BotGuard-Setup.exe` の
-SHA256 は `0cb3425fbc47366f39c4852c18754ebec57280aed485d507a553a2e6b12d291c`
+のではなく、自分で検証してください：v0.13.75 `BotGuard-Setup.exe` の
+SHA256 は `0b89ec93c3560973fb5efefe17619734a37cc16f139125c54069c9ee9c40fd14`
 （PowerShell で `certutil -hashfile .\BotGuard-Setup.exe SHA256`）。
 テレメトリなし。外部通信は Gumroad ライセンス確認、セットアップ時の
 公開 IP 照会、国ロック適用時の APNIC リスト、自分で設定した webhook のみ。
@@ -429,7 +429,7 @@ VM 検証手順（Process Monitor／Wireshark）は [SECURITY.md](SECURITY.md#ja
 
 Windows 11 / Windows Server 2012 / 2012 R2 · 30일 무료 체험 · Setup exe 하나, 런타임 불필요 · English / 繁體中文 / 简体中文 / 日本語 / 한국어
 
-현재 버전: **v0.13.73**
+현재 버전: **v0.13.75**
 
 > ⚠️ 서명되지 않은 exe라 첫 실행 시 Windows SmartScreen이 경고합니다
 > (추가 정보 → 실행).
@@ -465,7 +465,7 @@ Gumroad에서 구매 → 이메일로 라이선스 키 수신 → Bot Guard 설�
 | 웹사이트/API AI 크롤러·스크래핑 | 내장 Axum 웹 가드가 모든 요청 채점 (GPTBot, ClaudeBot, 비밀 파일 탐색, 속도 제한) |
 | 포트 스캔 | 가짜 문 함정 포트(23, 5900, 6379…): 노크한 자 즉시 차단. 분산 스캔에는 /24 서브넷 차단 |
 | 로컬 AI 서비스를 노리는 해커 AI | **가짜 AI 함정**: 가짜 Ollama / LM Studio / Gradio 포트(11434 / 1234 / 7860)로 스캐너 AI 포착, 한 번에 IP 차단. 가짜 AI로 진짜 해커 AI를 잡습니다 |
-| 랜섬웨어 암호화 | **랜섬웨어 경보(감시 파일)**를 문서/데스크톱/설치 폴더에 두고 30초마다 확인. 변경·삭제 시 휴대폰 즉시 알림. 탐지+알림만, 파일은 건드리지 않습니다 |
+| 랜섬웨어 암호화 | **랜섬웨어 경보(감시 파일)**를 안전한 위치(ProgramData, 공용 문서/바탕화면, 설치 폴더. 문서/바탕화면은 Defender 제어된 폴더 액세스가 BotGuard.exe를 허용할 때만, 설정에 활성 항목 표시)에 두고 30초마다 확인. 변경·삭제 시 휴대폰 즉시 알림. 탐지+알림만, 파일은 건드리지 않습니다 |
 | "이 PC 안전한가?" | **60초 보안 점수 0–100**: 90+ 녹색, 70–89 황색, 70 미만 빨강. 감점 이유와 수정법을 쉬운 말로 표시. 빠른 점검이며 완전 감사가 아닙니다 |
 | "이미 침해됐나?" | 보안 점검 페이지: 열린 포트, 수상한 프로세스, 관리자, 시작 항목, SQL xp_cmdshell, THOR Lite식 시스템 파일 무결성 스캔이 **수 초** 완료 (완전 THOR 30분–2시간) |
 | 부재 중 공격 | 휴대폰 알림(Discord / Telegram / Slack webhook)과 **주간 보안 보고서**: 차단한 로그인 실패, 차단 IP, 포트 스캔, 한 줄 판정. 설정의 "지금 보고서 보내기"로 미리보기 |
@@ -504,8 +504,8 @@ Gumroad에서 구매 → 이메일로 라이선스 키 수신 → Bot Guard 설�
 ### 🔒 신뢰와 검증
 
 Bot Guard는 비공개 소스이고 아직 서명되지 않았으며 관리자 권한이 필요합니다.
-작성자를 믿지 말고 직접 검증하세요: v0.13.73 `BotGuard-Setup.exe`의
-SHA256은 `0cb3425fbc47366f39c4852c18754ebec57280aed485d507a553a2e6b12d291c`
+작성자를 믿지 말고 직접 검증하세요: v0.13.75 `BotGuard-Setup.exe`의
+SHA256은 `0b89ec93c3560973fb5efefe17619734a37cc16f139125c54069c9ee9c40fd14`
 (PowerShell에서 `certutil -hashfile .\BotGuard-Setup.exe SHA256`).
 텔레메트리 없음. 외부 연결은 Gumroad 라이선스 확인, 설치 시 공인 IP 조회,
 국가 잠금 적용 시 APNIC 목록, 직접 설정한 webhook뿐입니다. 네트워크 목록,
